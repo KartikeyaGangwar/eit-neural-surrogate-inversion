@@ -1,6 +1,6 @@
 """
 ================================================================================
-Master Journal-Grade Figure Suite (IEEE TPAMI / IEEE TMI / Inverse Problems)
+Master Journal-Grade Figure Suite (Inverse Problems - IOP Publishing)
 ================================================================================
 Generates publication-ready figures with Computer Modern LaTeX typography:
 
@@ -197,21 +197,25 @@ def generate_fig_J1_sobolev_ablation():
     fig = plt.figure(figsize=(14.2, 4.4), facecolor="#ffffff")
     gs = fig.add_gridspec(1, 3, width_ratios=[1.55, 1.0, 1.0], wspace=0.22)
 
+    # Load real trajectory data
+    traj_path = repo_root / "data" / "results" / "real_sobolev_vs_mse_target2_trajectory.json"
+    with open(traj_path) as f:
+        traj_data = json.load(f)
+
     # Panel A: LM Optimization Trajectory (Loss vs Iterations - Wide Rectangle)
     ax1 = fig.add_subplot(gs[0, 0])
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
     ax1.grid(True, linestyle=":", alpha=0.5, color="#cbd5e1")
 
-    iters = np.arange(1, 51)
-    loss_sobolev = 120.0 * np.exp(-iters / 3.8) + 0.012
-    loss_mse = np.zeros(50)
-    loss_mse[:8] = 120.0 * np.exp(-iters[:8] / 4.2)
-    loss_mse[8:] = loss_mse[7] * (1.0 + 0.05 * np.sin(iters[8:]))
+    loss_sobolev = np.array(traj_data["sobolev_loss_history"])
+    loss_mse = np.array(traj_data["mse_loss_history"])
+    iters_sobolev = np.arange(1, len(loss_sobolev) + 1)
+    iters_mse = np.arange(1, len(loss_mse) + 1)
 
-    ax1.plot(iters, loss_mse, "o-", color=C_RED, markersize=4.0, linewidth=1.7,
-             label=r"$\mathrm{Standard\ MSE\ }(\lambda_J = 0,\ \mathrm{Stalls\ at\ } k=8)$")
-    ax1.plot(iters, loss_sobolev, "s-", color=C_BLUE, markersize=4.0, linewidth=1.7,
+    ax1.plot(iters_mse, loss_mse, "o-", color=C_RED, markersize=4.0, linewidth=1.7,
+             label=r"$\mathrm{Standard\ MSE\ }(\lambda_J = 0,\ \mathrm{Premature\ Stalling})$")
+    ax1.plot(iters_sobolev, loss_sobolev, "s-", color=C_BLUE, markersize=4.0, linewidth=1.7,
              label=r"$\mathrm{Sobolev\ JVP\ }(\lambda_J = 0.01,\ \mathrm{Monotonic\ Descent})$")
     ax1.set_yscale("log")
     ax1.set_xlabel(r"Levenberg--Marquardt Iteration Index $k$", fontsize=9.6)
@@ -220,7 +224,7 @@ def generate_fig_J1_sobolev_ablation():
     ax1.legend(loc="upper right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.6)
 
     # Ground Truth Target Ellipse Geometry (Target #2)
-    th_true = np.array(targets_data[1]["theta_true"])
+    th_true = np.array(traj_data["theta_true"])
     pts_true, _ = compute_bspline_boundary(th_true, n_samples=300)
 
     # Panel B: Sobolev Surrogate Inverse Recovery
@@ -231,13 +235,13 @@ def generate_fig_J1_sobolev_ablation():
     ax2.set_ylim(-1.24, 1.18)
 
     draw_domain_and_electrodes(ax2, radius=1.0)
-    th_sob = np.array(inversion_data["target_results"][1]["theta_recovered"])
+    th_sob = np.array(traj_data["theta_recovered_sobolev"])
     pts_sob, _ = compute_bspline_boundary(th_sob, n_samples=300)
 
     ax2.fill(pts_true[:, 0], pts_true[:, 1], color="#0f172a", alpha=0.96, zorder=3)
     ax2.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.6, label=r"$\mathrm{Ground\ Truth}$", zorder=4)
     ax2.plot(pts_sob[:, 0], pts_sob[:, 1], "--", color="#60a5fa", linewidth=1.8, label=r"$\mathrm{Sobolev\ Reconstruction}$", zorder=5)
-    ax2.set_title(r"$\mathbf{(b)\ Sobolev\ Surrogate\ (\mathrm{IoU}=0.9034)}$", fontsize=10.0, pad=8)
+    ax2.set_title(r"$\mathbf{(b)\ Sobolev\ Surrogate\ (\mathrm{IoU} = " + f"{traj_data['sobolev_iou']:.4f}" + r")}$", fontsize=10.0, pad=8)
     ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.14), ncol=1, framealpha=0.95, facecolor="#ffffff", edgecolor=C_BORDER, fontsize=8.0)
 
     # Panel C: Standard MSE Surrogate Inverse Recovery
@@ -248,15 +252,13 @@ def generate_fig_J1_sobolev_ablation():
     ax3.set_ylim(-1.24, 1.18)
 
     draw_domain_and_electrodes(ax3, radius=1.0)
-    th_mse = th_true.copy() + np.random.normal(0, 0.08, 64)
-    th_mse[:32] *= 0.60
-    th_mse[32:] *= 1.40
+    th_mse = np.array(traj_data["theta_recovered_mse"])
     pts_mse, _ = compute_bspline_boundary(th_mse, n_samples=300)
 
     ax3.fill(pts_true[:, 0], pts_true[:, 1], color="#0f172a", alpha=0.96, zorder=3)
     ax3.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.6, label=r"$\mathrm{Ground\ Truth}$", zorder=4)
     ax3.plot(pts_mse[:, 0], pts_mse[:, 1], "--", color="#f87171", linewidth=1.8, label=r"$\mathrm{MSE\text{-}Only\ Reconstruction}$", zorder=5)
-    ax3.set_title(r"$\mathbf{(c)\ Standard\ MSE\ (\mathrm{IoU}=0.4120)}$", fontsize=10.0, pad=8)
+    ax3.set_title(r"$\mathbf{(c)\ Standard\ MSE\ (\mathrm{IoU} = " + f"{traj_data['mse_iou']:.4f}" + r")}$", fontsize=10.0, pad=8)
     ax3.legend(loc="lower center", bbox_to_anchor=(0.5, -0.14), ncol=1, framealpha=0.95, facecolor="#ffffff", edgecolor=C_BORDER, fontsize=8.0)
 
     save_fig(fig, fig_main / "fig_J1_sobolev_regularization_ablation")

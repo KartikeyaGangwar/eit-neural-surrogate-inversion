@@ -1,0 +1,306 @@
+{
+  "summary": {
+    "Standard LM (Identity)": {
+      "mean_iou": 0.8006359030141326,
+      "median_iou": 0.7845927379784102,
+      "convex_mean_iou": 0.8883516964368559,
+      "concave_mean_iou": 0.730463268275954,
+      "mean_rms_mm": 32.27391569978661,
+      "mean_time_s": 7.447281360626221
+    },
+    "Wavelet bior4.4 LM": {
+      "mean_iou": 0.7960316296596527,
+      "median_iou": 0.8212624584717608,
+      "convex_mean_iou": 0.8597188798481625,
+      "concave_mean_iou": 0.7450818295088447,
+      "mean_rms_mm": 31.187753813962143,
+      "mean_time_s": 8.231893565919664
+    },
+    "Wavelet sym4 LM": {
+      "mean_iou": 0.800449417919521,
+      "median_iou": 0.8232424040807275,
+      "convex_mean_iou": 0.8599128798438851,
+      "concave_mean_iou": 0.7528786483800294,
+      "mean_rms_mm": 30.39796350316869,
+      "mean_time_s": 8.359405173195732
+    }
+  },
+  "detailed_results": {
+    "Standard LM (Identity)": [
+      {
+        "target_id": 1,
+        "family": "circle",
+        "is_convex": true,
+        "iou": 0.9615088529638183,
+        "boundary_rms_mm": 9.306414052844048,
+        "solve_time_s": 11.62320852279663,
+        "best_restart": 1,
+        "best_obj": 1.8038653212628183e-06
+      },
+      {
+        "target_id": 2,
+        "family": "ellipse",
+        "is_convex": true,
+        "iou": 0.9034090909090909,
+        "boundary_rms_mm": 18.73796060681343,
+        "solve_time_s": 7.354497194290161,
+        "best_restart": 1,
+        "best_obj": 1.1271633307892183e-05
+      },
+      {
+        "target_id": 3,
+        "family": "rectangle",
+        "is_convex": true,
+        "iou": 0.7845927379784102,
+        "boundary_rms_mm": 28.106940910220146,
+        "solve_time_s": 6.258561134338379,
+        "best_restart": 1,
+        "best_obj": 9.039019523628407e-05
+      },
+      {
+        "target_id": 4,
+        "family": "random_convex",
+        "is_convex": true,
+        "iou": 0.9038961038961039,
+        "boundary_rms_mm": 17.119063064455986,
+        "solve_time_s": 7.518372297286987,
+        "best_restart": 3,
+        "best_obj": 5.3098217354525165e-06
+      },
+      {
+        "target_id": 5,
+        "family": "star",
+        "is_convex": false,
+        "iou": 0.6375227686703097,
+        "boundary_rms_mm": 59.80726704001427,
+        "solve_time_s": 7.015389680862427,
+        "best_restart": 5,
+        "best_obj": 0.00033017729160468367
+      },
+      {
+        "target_id": 6,
+        "family": "banana",
+        "is_convex": false,
+        "iou": 0.7316857899382171,
+        "boundary_rms_mm": 43.22907328605652,
+        "solve_time_s": 6.022740125656128,
+        "best_restart": 5,
+        "best_obj": 0.1476278048690713
+      },
+      {
+        "target_id": 7,
+        "family": "random_concave",
+        "is_convex": false,
+        "iou": 0.6401433691756272,
+        "boundary_rms_mm": 45.24368420243263,
+        "solve_time_s": 7.5019824504852295,
+        "best_restart": 1,
+        "best_obj": 1.6507162871331608e-05
+      },
+      {
+        "target_id": 8,
+        "family": "star",
+        "is_convex": false,
+        "iou": 0.774859287054409,
+        "boundary_rms_mm": 33.184316009283066,
+        "solve_time_s": 7.554608345031738,
+        "best_restart": 4,
+        "best_obj": 4.659784695753297e-06
+      },
+      {
+        "target_id": 9,
+        "family": "crescent",
+        "is_convex": false,
+        "iou": 0.868105126541207,
+        "boundary_rms_mm": 35.730522125959396,
+        "solve_time_s": 6.176172494888306,
+        "best_restart": 1,
+        "best_obj": 0.000717532639025627
+      }
+    ],
+    "Wavelet bior4.4 LM": [
+      {
+        "target_id": 1,
+        "family": "circle",
+        "is_convex": true,
+        "iou": 0.9615088529638183,
+        "boundary_rms_mm": 9.292549453675747,
+        "solve_time_s": 8.773678302764893,
+        "best_restart": 4,
+        "best_obj": 1.8038845684625924e-06
+      },
+      {
+        "target_id": 2,
+        "family": "ellipse",
+        "is_convex": true,
+        "iou": 0.9034090909090909,
+        "boundary_rms_mm": 18.124762922525406,
+        "solve_time_s": 8.09456467628479,
+        "best_restart": 1,
+        "best_obj": 1.1137358810593754e-05
+      },
+      {
+        "target_id": 3,
+        "family": "rectangle",
+        "is_convex": true,
+        "iou": 0.6703967446592065,
+        "boundary_rms_mm": 41.04086011648178,
+        "solve_time_s": 7.238969564437866,
+        "best_restart": 4,
+        "best_obj": 1.3953220790023519e-05
+      },
+      {
+        "target_id": 4,
+        "family": "random_convex",
+        "is_convex": true,
+        "iou": 0.9035608308605341,
+        "boundary_rms_mm": 17.115216702222824,
+        "solve_time_s": 9.122954368591309,
+        "best_restart": 3,
+        "best_obj": 5.309652879723518e-06
+      },
+      {
+        "target_id": 5,
+        "family": "star",
+        "is_convex": false,
+        "iou": 0.8212624584717608,
+        "boundary_rms_mm": 23.712284862995148,
+        "solve_time_s": 8.16907286643982,
+        "best_restart": 3,
+        "best_obj": 4.579366504889833e-05
+      },
+      {
+        "target_id": 6,
+        "family": "banana",
+        "is_convex": false,
+        "iou": 0.6051789351178353,
+        "boundary_rms_mm": 63.94593417644501,
+        "solve_time_s": 6.746542692184448,
+        "best_restart": 1,
+        "best_obj": 0.008573387088956443
+      },
+      {
+        "target_id": 7,
+        "family": "random_concave",
+        "is_convex": false,
+        "iou": 0.6321094312455003,
+        "boundary_rms_mm": 43.4737429022789,
+        "solve_time_s": 7.4449028968811035,
+        "best_restart": 1,
+        "best_obj": 1.619978855968833e-05
+      },
+      {
+        "target_id": 8,
+        "family": "star",
+        "is_convex": false,
+        "iou": 0.7745686421605401,
+        "boundary_rms_mm": 33.213019371032715,
+        "solve_time_s": 10.56497859954834,
+        "best_restart": 4,
+        "best_obj": 4.659765646748689e-06
+      },
+      {
+        "target_id": 9,
+        "family": "crescent",
+        "is_convex": false,
+        "iou": 0.8922896805485867,
+        "boundary_rms_mm": 30.771413818001747,
+        "solve_time_s": 7.931378126144409,
+        "best_restart": 5,
+        "best_obj": 8.939189396099476e-05
+      }
+    ],
+    "Wavelet sym4 LM": [
+      {
+        "target_id": 1,
+        "family": "circle",
+        "is_convex": true,
+        "iou": 0.9615088529638183,
+        "boundary_rms_mm": 9.260679595172405,
+        "solve_time_s": 9.303743600845337,
+        "best_restart": 1,
+        "best_obj": 1.8038298168872136e-06
+      },
+      {
+        "target_id": 2,
+        "family": "ellipse",
+        "is_convex": true,
+        "iou": 0.9069923051187688,
+        "boundary_rms_mm": 17.78743788599968,
+        "solve_time_s": 8.336648941040039,
+        "best_restart": 1,
+        "best_obj": 1.1147215969656093e-05
+      },
+      {
+        "target_id": 3,
+        "family": "rectangle",
+        "is_convex": true,
+        "iou": 0.6687022900763359,
+        "boundary_rms_mm": 40.773358196020126,
+        "solve_time_s": 6.637738227844238,
+        "best_restart": 4,
+        "best_obj": 1.3737359674850823e-05
+      },
+      {
+        "target_id": 4,
+        "family": "random_convex",
+        "is_convex": true,
+        "iou": 0.9024480712166172,
+        "boundary_rms_mm": 17.145831137895584,
+        "solve_time_s": 8.14369797706604,
+        "best_restart": 3,
+        "best_obj": 5.309766051388975e-06
+      },
+      {
+        "target_id": 5,
+        "family": "star",
+        "is_convex": false,
+        "iou": 0.8232424040807275,
+        "boundary_rms_mm": 23.657318204641342,
+        "solve_time_s": 7.740501880645752,
+        "best_restart": 3,
+        "best_obj": 4.599148768785039e-05
+      },
+      {
+        "target_id": 6,
+        "family": "banana",
+        "is_convex": false,
+        "iou": 0.6435703479576399,
+        "boundary_rms_mm": 57.37600848078728,
+        "solve_time_s": 10.310468912124634,
+        "best_restart": 1,
+        "best_obj": 0.00622210006489707
+      },
+      {
+        "target_id": 7,
+        "family": "random_concave",
+        "is_convex": false,
+        "iou": 0.6315221302626844,
+        "boundary_rms_mm": 43.44701021909714,
+        "solve_time_s": 8.23580813407898,
+        "best_restart": 1,
+        "best_obj": 1.6199709222280336e-05
+      },
+      {
+        "target_id": 8,
+        "family": "star",
+        "is_convex": false,
+        "iou": 0.7745686421605401,
+        "boundary_rms_mm": 33.19471329450607,
+        "solve_time_s": 9.168880224227905,
+        "best_restart": 4,
+        "best_obj": 4.659823069680356e-06
+      },
+      {
+        "target_id": 9,
+        "family": "crescent",
+        "is_convex": false,
+        "iou": 0.8914897174385554,
+        "boundary_rms_mm": 30.939314514398575,
+        "solve_time_s": 7.357158660888672,
+        "best_restart": 5,
+        "best_obj": 8.928060936358517e-05
+      }
+    ]
+  }
+}

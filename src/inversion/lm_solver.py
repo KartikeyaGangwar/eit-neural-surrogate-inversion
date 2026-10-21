@@ -50,6 +50,7 @@ class LMConfig:
     xtol: float = 1e-6          # norm of step delta
     nu: float = 2.0             # damping factor multiplier
     domain_radius: float = cfg.DOMAIN_RADIUS
+    damping_matrix: Optional[np.ndarray] = None  # Optional custom regularization matrix R (e.g. Wavelet)
     verbose: bool = False
 
 
@@ -140,9 +141,10 @@ class LMSolver:
                 term_reason = f"gtol_reached (||g||={grad_norm:.2e} < {self.cfg.gtol})"
                 break
 
-            # Solve (J^T J + lambda I) delta = -g
+            # Solve (J^T J + lambda R) delta = -g
             JTJ = J.T @ J
-            A = JTJ + lambda_val * np.eye(cfg.N_THETA)
+            R = self.cfg.damping_matrix if self.cfg.damping_matrix is not None else np.eye(cfg.N_THETA)
+            A = JTJ + lambda_val * R
             try:
                 delta = np.linalg.solve(A, -g)
             except np.linalg.LinAlgError:
@@ -175,8 +177,9 @@ class LMSolver:
             f_trial = problem.objective(theta_trial)
 
             # Gain ratio calculation
-            # predicted_reduction = 0.5 * delta^T (lambda delta - g)
-            predicted_red = float(0.5 * np.dot(delta, lambda_val * delta - g))
+            # predicted_reduction = 0.5 * delta^T (lambda R delta - g)
+            R_delta = R @ delta if self.cfg.damping_matrix is not None else delta
+            predicted_red = float(0.5 * np.dot(delta, lambda_val * R_delta - g))
             actual_red = f - f_trial
             rho = actual_red / (predicted_red + 1e-14) if predicted_red > 0 else -1.0
 

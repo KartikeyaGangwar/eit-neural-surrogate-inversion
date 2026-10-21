@@ -1,45 +1,41 @@
 {
-  "total_files": 146,
+  "total_files": 195,
   "files": {
     ".gitignore": {
-      "sha256": "8d53dde9454c12211e48d9f5593e8ce9914a98e6002ed38622c3589a3c4f7989",
-      "size_bytes": 306
+      "sha256": "41b11624286385570d4a8342e3c01b7d3c5069ecb42b4b1f0471b3bfa436f422",
+      "size_bytes": 379
     },
     "DEEP_ENSEMBLE_EXPERIMENT_REPORT.md": {
-      "sha256": "bcc1157705e0f73fd90c4a8385922da017e59386155bb885ad8c7e7a3fa52831",
-      "size_bytes": 4479
+      "sha256": "6e44f337ae399c16ff0f39ac1d352002263cdaf901a878b3a7068014a3567604",
+      "size_bytes": 4543
     },
     "EXPERIMENTAL_RESULTS_SUMMARY.md": {
-      "sha256": "8bac7860aa1227fe71b1ead46be9e458563e52a3a3036443c0f0f4dba3ea97f6",
-      "size_bytes": 2435
+      "sha256": "0e1e8dc387af2a409ade0c8993d7ab0b2afa044588c97713e122ea33fe1b5b31",
+      "size_bytes": 3342
     },
     "LICENSE": {
-      "sha256": "6c540ece81d60da5889ab9df5d0c17257d4e9ed0504815ad9c934f154fdf80e0",
-      "size_bytes": 1090
+      "sha256": "85e7a59e48e51c7f71379d2c8890aa908f84c5c0638eb932b228396496f1d0d4",
+      "size_bytes": 1074
     },
     "NOISE_EXPERIMENT_REPORT.md": {
       "sha256": "d4d14ff4b891b58dc374f2ad4dee4b9b33989cd245f9d723e31d19caba9f12ef",
       "size_bytes": 3508
     },
     "README.md": {
-      "sha256": "bbd88c72c753f32fd3e2135f276f8b667fcde702d5be9fdff4a7a2a10ec7dc93",
-      "size_bytes": 22829
-    },
-    "REFINED_REPO_MANIFEST.json": {
-      "sha256": "0048346b0d301fa7ead6e2d17121d7d1cff4a075adca76996d2b8e89ec6a3448",
-      "size_bytes": 39622
+      "sha256": "457d0fa653310ef66b7aad4ca083946794635d88edd6ff333113ae7e3462d3f9",
+      "size_bytes": 28102
     },
     "REPRODUCIBILITY_MAP.md": {
-      "sha256": "bca8907b573aa16633e13688a748945cf20766a583c0d85918ea425237d9cd2d",
-      "size_bytes": 4277
+      "sha256": "3c1a077aaf2a9a6442f6339d5990720d19a75995feb0cf69fa85a5fb99e6934b",
+      "size_bytes": 4833
     },
     "config.py": {
       "sha256": "4a5f06d24b9b47c69e1644d1d433c15f2a77c9a774cd753f6af2f066f99fbc3c",
       "size_bytes": 5248
     },
     "main.py": {
-      "sha256": "20f8253fa6016e11b79eb5e7351ed3992398b40034f5169c297b9f5d8361b9bb",
-      "size_bytes": 7856
+      "sha256": "1fdd7e44dd9cad67f8681a679cefb4c0ab4009b9a2acdeebee29b55bf4fedb68",
+      "size_bytes": 7850
     },
     "requirements.txt": {
       "sha256": "1174859fa1708f79bd9a06719e7a250e9e5b2b0eda1b56407f19357aad855049",
@@ -49,13 +45,177 @@
       "sha256": "2230e0df2fd1fee972a6aeacf79718df01583ff211d9a3b35f5cb443faf3ea28",
       "size_bytes": 5022
     },
+    "data\\kit4_mat_files\\datamat_1_0.mat": {
+      "sha256": "f91ab0c5edea5e06c8895b0d03597f801ecff4a59d72eaa4bf4914fac94fc9d9",
+      "size_bytes": 10123
+    },
+    "data\\kit4_mat_files\\datamat_1_1.mat": {
+      "sha256": "6be1ff36c89cf77dca00364231c27b1f5d0a9470511135f67fd0869d50782a47",
+      "size_bytes": 10164
+    },
+    "data\\kit4_mat_files\\datamat_1_2.mat": {
+      "sha256": "6e397892808fd42d60037d34d84878c4d50aeb1804260c548813f4a2d3aeb35d",
+      "size_bytes": 10131
+    },
+    "data\\kit4_mat_files\\datamat_1_3.mat": {
+      "sha256": "aa26e1fa269300578a5994ae6768242e26bc8ea6e59a56c1ca33a9ffdf6a5971",
+      "size_bytes": 10138
+    },
+    "data\\kit4_mat_files\\datamat_1_4.mat": {
+      "sha256": "0f61316f53a5083d2d246c1ed3cf4b40098d6a370aab7c3deb8a4008befe25b2",
+      "size_bytes": 10140
+    },
+    "data\\kit4_mat_files\\datamat_2_1.mat": {
+      "sha256": "d578b2c1cf4c2ae76541cd1e4fdf95bcd6088bc403ead16ee5f49def36e8f65e",
+      "size_bytes": 10182
+    },
+    "data\\kit4_mat_files\\datamat_2_2.mat": {
+      "sha256": "97598654ef8ea55b6c452347f148c21858c89f089bf5bbbcb4e0bdea5eb1a16c",
+      "size_bytes": 10191
+    },
+    "data\\kit4_mat_files\\datamat_2_3.mat": {
+      "sha256": "cc1af68aef5db9c81e1555fe1d95917bb715f6d60b54d36ca28437ba6c633439",
+      "size_bytes": 10171
+    },
+    "data\\kit4_mat_files\\datamat_2_4.mat": {
+      "sha256": "6c4bb7b4f91fc8f5de77c608f0edcb5ba899ae618cf217d4eb46e447620666c1",
+      "size_bytes": 10161
+    },
+    "data\\kit4_mat_files\\datamat_2_5.mat": {
+      "sha256": "a1f8043429ba8bd6ea460c0c04396830cab845f26ada201c1edaaa8a8bf69ad6",
+      "size_bytes": 10142
+    },
+    "data\\kit4_mat_files\\datamat_2_6.mat": {
+      "sha256": "f7b7507f2eb618266d0762fb9e3e18c442f0f1e8f5d420cc0f032673f21d9a7a",
+      "size_bytes": 10146
+    },
+    "data\\kit4_mat_files\\datamat_3_1.mat": {
+      "sha256": "6259deac99aa66d33cdb1c09cf91b7a8e57bed1aff405e0987f654cef4503648",
+      "size_bytes": 10188
+    },
+    "data\\kit4_mat_files\\datamat_3_2.mat": {
+      "sha256": "1eb41e5cf6d5005bb653d791af1f7d2279384a759a2ee5267ff39344a3c0bf3a",
+      "size_bytes": 10196
+    },
+    "data\\kit4_mat_files\\datamat_3_3.mat": {
+      "sha256": "04ca2c957bd5c6045fef3684dfea60ae48b79fb48d601561a4c8dd124c1d98a2",
+      "size_bytes": 10201
+    },
+    "data\\kit4_mat_files\\datamat_3_4.mat": {
+      "sha256": "c1d0874c63736a0efc36bdcf0c7842a2346d0c919fee32f9681746efcd5f948c",
+      "size_bytes": 10160
+    },
+    "data\\kit4_mat_files\\datamat_3_5.mat": {
+      "sha256": "dfc890d8873b0a437733b511cb855837dc443da835c292eeaedc0a629281c32d",
+      "size_bytes": 10147
+    },
+    "data\\kit4_mat_files\\datamat_3_6.mat": {
+      "sha256": "910241a54e01ad22798854b38c3b70d8413a6df6a495a5f9e9e7001348296e62",
+      "size_bytes": 10145
+    },
+    "data\\kit4_mat_files\\datamat_4_1.mat": {
+      "sha256": "59c4ff80f799860f9597966b02b684ae889fac53f8b79285b159ac7acc6c0827",
+      "size_bytes": 10189
+    },
+    "data\\kit4_mat_files\\datamat_4_2.mat": {
+      "sha256": "6fcddfb1d98029889d5aeda5db5680cb52814e346234942992db8190462dba38",
+      "size_bytes": 10180
+    },
+    "data\\kit4_mat_files\\datamat_4_3.mat": {
+      "sha256": "c51f121e5a5f89a8ce6ad86bdab54166c26c5b424343a6fc7b399cee462b8f8d",
+      "size_bytes": 10179
+    },
+    "data\\kit4_mat_files\\datamat_4_4.mat": {
+      "sha256": "e6af5748548247cac0ab2cc2e18fe6661e6575132ca1abe46010b10cd60b705b",
+      "size_bytes": 10162
+    },
+    "data\\kit4_mat_files\\datamat_5_1.mat": {
+      "sha256": "15bce81729e698ad17f7a2bf352162e52beee1838c24f0c320711e1fbccfff0a",
+      "size_bytes": 10174
+    },
+    "data\\kit4_mat_files\\datamat_5_2.mat": {
+      "sha256": "208fa34532762d32d154191c0763066b95a35169da9a87c330954ed6f2afa446",
+      "size_bytes": 10183
+    },
+    "data\\kit4_mat_files\\datamat_6_1.mat": {
+      "sha256": "2c5ce83ad02602457175ac7a408e8eb04f4e63df3f62127c7d05cfe0526c9697",
+      "size_bytes": 10142
+    },
+    "data\\kit4_mat_files\\datamat_6_2.mat": {
+      "sha256": "9be74db90b77b9167696a98c341e95a2da78187ca80e7cdad9566b860d821dcf",
+      "size_bytes": 10149
+    },
+    "data\\kit4_mat_files\\datamat_6_3.mat": {
+      "sha256": "658b5b1475ef79b0a4805bf778c8b118514edd7cbc4dbefe4397bcd9b26ed8c1",
+      "size_bytes": 10165
+    },
+    "data\\kit4_mat_files\\datamat_6_4.mat": {
+      "sha256": "e5d7ae632eeb4870889fe5eafe4aeb230b6cc7cc787d7f8c70ab92d07d10eec1",
+      "size_bytes": 10150
+    },
+    "data\\kit4_mat_files\\datamat_6_5.mat": {
+      "sha256": "e0be711535883160f1da2ff4db52b3455bfa2a678f95adc5fc2ad21ecf8115ae",
+      "size_bytes": 10156
+    },
+    "data\\kit4_mat_files\\datamat_6_6.mat": {
+      "sha256": "6f942288aa3b033c97ecdc6c0933789f10a3ac0a9582b9c8928164b7301708d5",
+      "size_bytes": 10132
+    },
+    "data\\kit4_mat_files\\datamat_6_7.mat": {
+      "sha256": "e98f93a448bfc4a18daea72122852013f6bedc3fd8a0c9e20e72d588e139fe37",
+      "size_bytes": 10147
+    },
+    "data\\kit4_mat_files\\datamat_7_1.mat": {
+      "sha256": "98b2cb5910ce6163ebfe5e02d2b8041cf00affceb6f16462ac3b3df13e4807b6",
+      "size_bytes": 10132
+    },
+    "data\\kit4_mat_files\\datamat_7_2.mat": {
+      "sha256": "a6ad2b0de03aa4f38e784271b991f4f1093a091c513d9fd61ebcdf6a7f16fed5",
+      "size_bytes": 10146
+    },
+    "data\\kit4_mat_files\\datamat_8_1.mat": {
+      "sha256": "3c4de5fbbc79d855c2fa8ea1c0cb00645577e930507c748fe763f58880616d2b",
+      "size_bytes": 10138
+    },
+    "data\\kit4_mat_files\\datamat_8_2.mat": {
+      "sha256": "e668faada1f92c9c88d95a2bf807ac828a39a84d71d9a1122586447b343e7733",
+      "size_bytes": 10160
+    },
+    "data\\kit4_mat_files\\datamat_8_3.mat": {
+      "sha256": "a8a1cb109906b263d5d1b6545a9c704507a86d2a784cf7bfd8bb6f7c73a48f0c",
+      "size_bytes": 10167
+    },
+    "data\\kit4_mat_files\\datamat_8_4.mat": {
+      "sha256": "12114cc0967cce3547a144cfde9e66f25908e42ce582b46cda5f24697d261345",
+      "size_bytes": 10162
+    },
+    "data\\kit4_mat_files\\datamat_8_5.mat": {
+      "sha256": "42c7db49cb17c15f89750256d5ec4049eeb7fbccbb864e26105d5a66f219da01",
+      "size_bytes": 10155
+    },
+    "data\\kit4_mat_files\\datamat_8_6.mat": {
+      "sha256": "754fc3a7693606b17660866b951e16f881f01bef1563cd08d02e2ffcab650a5b",
+      "size_bytes": 10168
+    },
+    "data\\kit4_mat_files\\fantom_1_3.jpg": {
+      "sha256": "3b3c32bad31bc14fd62a9d38c2b869a89ac57408afaf6d20042a000526e8f834",
+      "size_bytes": 511286
+    },
     "data\\results\\deep_ensemble_results.json": {
-      "sha256": "d0d81ab696c5231878e5c924b5f0dfb9f0c14ac3d2b3e01e99d4d224e55ff5f5",
-      "size_bytes": 170940
+      "sha256": "c6732516e195f4dd47c9987e964bc4bd903f25f49a30e1ab60de4b0248263906",
+      "size_bytes": 170882
+    },
+    "data\\results\\direct_fem_inversion_results.json": {
+      "sha256": "09f256d5d69dcfa78e4ee2642722218891471cd2f7129e2fdb49c91b687f5407",
+      "size_bytes": 4855
     },
     "data\\results\\inversion_results.json": {
-      "sha256": "8978e4546eec799ec05a4927c4f66eb46cdb1aa5e7fcdc67bcf1488794ebfda4",
-      "size_bytes": 20231
+      "sha256": "8ea162c8f2b77b737b7ac12dbfeb33397662153cfc06d1715e9130a0a7998b39",
+      "size_bytes": 20241
+    },
+    "data\\results\\kit4_wavelet_inversion_results.json": {
+      "sha256": "b65c12a399edff87088ba1876d6e366a500ca845a11148013540fd9276e4749b",
+      "size_bytes": 2706
     },
     "data\\results\\lbfgs_convergence_log.json": {
       "sha256": "2c0944abafa2842e95e46184a940ac3a8f0ed5cad1678480a1737d22dda90f02",
@@ -65,6 +225,14 @@
       "sha256": "b26bd5078ad1e6d9a255684485c907d20a1c2983ac37c541c1ed0cc06c327cd3",
       "size_bytes": 568195
     },
+    "data\\results\\pyeit_gauss_newton_results.json": {
+      "sha256": "6235668e73de4f1da9ffce51ef5ad9d48e01b024ed5c2e8ffd1bad9069a9e44f",
+      "size_bytes": 2087
+    },
+    "data\\results\\real_sobolev_vs_mse_target2_trajectory.json": {
+      "sha256": "d18a550c0db190c2dc31148d06615cd37cd557f5a612c8185f7e632c8f59f8c0",
+      "size_bytes": 7109
+    },
     "data\\results\\training_history.json": {
       "sha256": "b6689aa5b3631bdf34557e39cdeda4c522aa23d050fb6aee0666b076c74a3334",
       "size_bytes": 31745
@@ -72,6 +240,10 @@
     "data\\results\\validation_metrics.json": {
       "sha256": "34569da3da07a127a233b615e9c2884da45aa8139dff84730b6cdce418a06d35",
       "size_bytes": 17698
+    },
+    "data\\results\\wavelet_multiscale_benchmark_results.json": {
+      "sha256": "17277e1af93e3a269060ac2bc9d4a1a7c6ceb08b8133bc7bfc329d985a8c14a9",
+      "size_bytes": 9189
     },
     "data\\targets\\held_out_9_targets.json": {
       "sha256": "9ba349edda45114b16807f13b4dc7f394ab229886433f6465938e7ad49b2232d",
@@ -90,12 +262,12 @@
       "size_bytes": 619604
     },
     "figures\\deep_ensemble\\fig_E4A_reconstruction_targets_1_to_3.pdf": {
-      "sha256": "2a3df60fab57c8a6d6888077d05a0cf1188bb2f96c5d43801d7a503406aa6c2d",
-      "size_bytes": 114822
+      "sha256": "448299ba06310f134047e1365ea37d7163cf6ecd1401317c7752936ff691076a",
+      "size_bytes": 107082
     },
     "figures\\deep_ensemble\\fig_E4A_reconstruction_targets_1_to_3.png": {
-      "sha256": "e1b23023716212a189fd5c24934c5764d77734575f2639faa12254fdc92e7ef9",
-      "size_bytes": 655272
+      "sha256": "5b7db3215efbc1541853238889b629d6759296ed09da7ca2d06b1be86a8e3d04",
+      "size_bytes": 619604
     },
     "figures\\deep_ensemble\\fig_E4B_ensemble_inversion_targets4_6.pdf": {
       "sha256": "da438cedc58b288dab5154817f826415744b6c27cfe2e1f70add180e395a4012",
@@ -106,12 +278,12 @@
       "size_bytes": 681643
     },
     "figures\\deep_ensemble\\fig_E4B_reconstruction_targets_4_to_6.pdf": {
-      "sha256": "4e0359649551268ba8ea254acc79e358c0d82ce27603bd569b445acd9a2efd21",
-      "size_bytes": 120011
+      "sha256": "da438cedc58b288dab5154817f826415744b6c27cfe2e1f70add180e395a4012",
+      "size_bytes": 113161
     },
     "figures\\deep_ensemble\\fig_E4B_reconstruction_targets_4_to_6.png": {
-      "sha256": "7363c7ce36b3163e024e599a1148980264337db447da98412e9481a896189f3b",
-      "size_bytes": 715300
+      "sha256": "bd576ae1eac63ce86155d432149102e844db7f095dae4a9a4d296f69fde0db15",
+      "size_bytes": 681643
     },
     "figures\\deep_ensemble\\fig_E4C_ensemble_inversion_targets7_9.pdf": {
       "sha256": "5b874c88631ca3a6bc3a75882f1ec41549336509418acdad00998f513f05247d",
@@ -122,12 +294,12 @@
       "size_bytes": 691724
     },
     "figures\\deep_ensemble\\fig_E4C_reconstruction_targets_7_to_9.pdf": {
-      "sha256": "f1396a378874b0b3fae5bfd1a59badbd8a9492c074756e696b46ec4d098e828d",
-      "size_bytes": 120973
+      "sha256": "5b874c88631ca3a6bc3a75882f1ec41549336509418acdad00998f513f05247d",
+      "size_bytes": 115066
     },
     "figures\\deep_ensemble\\fig_E4C_reconstruction_targets_7_to_9.png": {
-      "sha256": "3a626d2aee2cf0f71a731ffa24db43cc2c415f2a9a6936facd47ae93ea0885a3",
-      "size_bytes": 727729
+      "sha256": "af7cf1e06d044d572648f03a5a1ce31575c4c6c7296f29ed18e18041e08f4d66",
+      "size_bytes": 691724
     },
     "figures\\deep_ensemble\\fig_E4_ensemble_inversion_gallery.pdf": {
       "sha256": "84461c4d1d869a2beb1772e804697da09e487f6706de5d0e6bc72796a50bb6d4",
@@ -170,12 +342,12 @@
       "size_bytes": 619604
     },
     "figures\\main\\fig4A_zero_fem_inversion_targets_1_to_3.pdf": {
-      "sha256": "b1646064cfd610107ebe37d1519ef8d1a29701293513cb5c8f3305b6e3d71737",
-      "size_bytes": 114822
+      "sha256": "cba055bb1c019f8a245977c99a43eeefbd8f382456602ce8a0cf829e5edc7aa0",
+      "size_bytes": 107082
     },
     "figures\\main\\fig4A_zero_fem_inversion_targets_1_to_3.png": {
-      "sha256": "e1b23023716212a189fd5c24934c5764d77734575f2639faa12254fdc92e7ef9",
-      "size_bytes": 655272
+      "sha256": "5b7db3215efbc1541853238889b629d6759296ed09da7ca2d06b1be86a8e3d04",
+      "size_bytes": 619604
     },
     "figures\\main\\fig4B_zero_fem_inversion_targets4_6.pdf": {
       "sha256": "3505a30248f6c8d2a294eba9b5e8aa073b9bb59db4860ea53dacfd0c5405f1d7",
@@ -186,12 +358,12 @@
       "size_bytes": 681643
     },
     "figures\\main\\fig4B_zero_fem_inversion_targets_4_to_6.pdf": {
-      "sha256": "3862ea66c596138844be331eeeb2eaa253d8c81c10cafdc32abe9118f1588df0",
-      "size_bytes": 120011
+      "sha256": "3505a30248f6c8d2a294eba9b5e8aa073b9bb59db4860ea53dacfd0c5405f1d7",
+      "size_bytes": 113161
     },
     "figures\\main\\fig4B_zero_fem_inversion_targets_4_to_6.png": {
-      "sha256": "7363c7ce36b3163e024e599a1148980264337db447da98412e9481a896189f3b",
-      "size_bytes": 715300
+      "sha256": "bd576ae1eac63ce86155d432149102e844db7f095dae4a9a4d296f69fde0db15",
+      "size_bytes": 681643
     },
     "figures\\main\\fig4C_zero_fem_inversion_targets7_9.pdf": {
       "sha256": "475ac1bf2d3115d1621f5de64fa4fab3d6c793d219d57b7078523ec0da8b6c89",
@@ -202,12 +374,12 @@
       "size_bytes": 691724
     },
     "figures\\main\\fig4C_zero_fem_inversion_targets_7_to_9.pdf": {
-      "sha256": "cc87912934f01e00cc11882bfbd1463ffa400b0f167eb2bb5032eef4838d2636",
-      "size_bytes": 120973
+      "sha256": "475ac1bf2d3115d1621f5de64fa4fab3d6c793d219d57b7078523ec0da8b6c89",
+      "size_bytes": 115066
     },
     "figures\\main\\fig4C_zero_fem_inversion_targets_7_to_9.png": {
-      "sha256": "3a626d2aee2cf0f71a731ffa24db43cc2c415f2a9a6936facd47ae93ea0885a3",
-      "size_bytes": 727729
+      "sha256": "af7cf1e06d044d572648f03a5a1ce31575c4c6c7296f29ed18e18041e08f4d66",
+      "size_bytes": 691724
     },
     "figures\\main\\fig4_zero_fem_inversion_gallery.pdf": {
       "sha256": "10ab24c2b4fabd5a2e585a6b1c5f43a8de3e5ef1aafabfe29af31db93122a20e",
@@ -232,6 +404,10 @@
     "figures\\noise_robustness\\fig_N1_noise_vs_iou_rms.png": {
       "sha256": "531f93702e17c643cbae59c9bde556518918da77dd61981f02ae9f9693afe397",
       "size_bytes": 304980
+    },
+    "figures\\real_tank\\fig_kit4_real_reconstruction.png": {
+      "sha256": "54a7ace3d224caae6d0bed40a133cdba0ce7bc9beb604faaa068b65af1e8c83f",
+      "size_bytes": 2615070
     },
     "figures\\schematic\\fig1_computational_domain_schematic.pdf": {
       "sha256": "b9c1614814d3c382293bdbafbb830efc93ac6c4c9d3393ba71fdbb7c02d03ad7",
@@ -277,6 +453,10 @@
       "sha256": "8301aa04adf710fcfd8ad12ae12e67dc4c623a576b7d6061bc0e4cd6042753a5",
       "size_bytes": 16806207
     },
+    "models\\surrogate_kit4_best.pt": {
+      "sha256": "4111a8fb179c1e5efb989132fed9d26848f4baa83d51a5d266192bb6796a32c2",
+      "size_bytes": 15426525
+    },
     "models\\deep_ensemble\\ensemble_member_0_seed42.pt": {
       "sha256": "8301aa04adf710fcfd8ad12ae12e67dc4c623a576b7d6061bc0e4cd6042753a5",
       "size_bytes": 16806207
@@ -309,9 +489,9 @@
       "sha256": "b97c0359a470d884626dcc9cdd4dd368a3d0949a901ff8e4455e6b0b703f56c5",
       "size_bytes": 6284
     },
-    "scripts\\generate_journal_tpami_figures.py": {
-      "sha256": "a574afbbb68dee5fadc74161eeefb679e9e64c13d0b650f28cb074af8d0f541a",
-      "size_bytes": 31146
+    "scripts\\generate_journal_figures.py": {
+      "sha256": "7405bd57f63c880e4f5045562002ca58f2744be20b6cf2ca764688cd01a88c2f",
+      "size_bytes": 31333
     },
     "scripts\\generate_publication_figures.py": {
       "sha256": "36a88396bc3bb35508acfd6bb51df2310fea58c04f8cf5eaa47cbf8ef74a344c",
@@ -337,9 +517,17 @@
       "sha256": "d7e62c3aa0b3a6549aad8041ec7968402141bed75d1977bb5f8547363ae10708",
       "size_bytes": 6038
     },
+    "scripts\\run_direct_fem_benchmark.py": {
+      "sha256": "0f342e51875fc4b2ba25dc627c90452925ef9dffaad7a7865eb8a84a388a027a",
+      "size_bytes": 4144
+    },
     "scripts\\run_inversion.py": {
       "sha256": "47947938cd6294ad5a948f3ec058af9bdd1c19db83d72221860f1b7cdc89c094",
       "size_bytes": 5029
+    },
+    "scripts\\run_kit4_wavelet_inversion.py": {
+      "sha256": "c564a553d04c63c866e1350d0b2793d0000004d2749820fb482be4b6e6598e6c",
+      "size_bytes": 14723
     },
     "scripts\\run_master_ensemble_inversion.py": {
       "sha256": "9f52538b9bf33d63f3a204a57dfb93b097e67631183cbbf96c72c06c127ab1f3",
@@ -352,6 +540,14 @@
     "scripts\\run_noise_robustness.py": {
       "sha256": "06e7db4fd0d289265d16b34c2c6abff1c6d907a290bae67ce11e610e6f275e4e",
       "size_bytes": 10934
+    },
+    "scripts\\run_pyeit_baseline.py": {
+      "sha256": "99b8437884310211a65f063e3adf139dab42738c8f1184cd328e75e15fdf03a0",
+      "size_bytes": 6337
+    },
+    "scripts\\run_wavelet_production_suite.py": {
+      "sha256": "0dd1715be832eb2f7fea48ad434a1e844fcd167a21ae42362d4afb099ed91e71",
+      "size_bytes": 11018
     },
     "scripts\\train_surrogate.py": {
       "sha256": "e449bbc9dad405c46150ee4994fb37a8e515de1076ff59aa0cb8f126d6cd9375",
@@ -434,8 +630,8 @@
       "size_bytes": 931
     },
     "src\\inversion\\lm_solver.py": {
-      "sha256": "2708d7ef6e833e05ce37cae758640c7f2056c4634693be3eb94a6b7cd9ca3209",
-      "size_bytes": 7758
+      "sha256": "75cc06c617acb8dd84709f6d432dd8c75f54a830e033170a1f13832e0738c47b",
+      "size_bytes": 8036
     },
     "src\\inversion\\multistart.py": {
       "sha256": "fac2d33913a29a3dd23bf72ab37be95245f45b573161b5030470fe66bb065635",

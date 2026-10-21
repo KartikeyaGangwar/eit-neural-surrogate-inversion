@@ -1,0 +1,84 @@
+{
+  "summary": {
+    "mean_iou": 0.7426261698226134,
+    "median_iou": 0.7754357211933255,
+    "convex_mean_iou": 0.8329008112644998,
+    "concave_mean_iou": 0.6704064566691043,
+    "mean_rms_mm": 36.50880536845757,
+    "mean_time_s": 0.665844652387831
+  },
+  "targets": [
+    {
+      "target_id": 1,
+      "family": "circle",
+      "is_convex": true,
+      "iou": 0.9917318977931877,
+      "rms_mm": 1.5729370397911688,
+      "time_s": 0.7267498970031738
+    },
+    {
+      "target_id": 2,
+      "family": "ellipse",
+      "is_convex": true,
+      "iou": 0.7867438909012331,
+      "rms_mm": 41.979199979857256,
+      "time_s": 0.7042815685272217
+    },
+    {
+      "target_id": 3,
+      "family": "rectangle",
+      "is_convex": true,
+      "iou": 0.7754357211933255,
+      "rms_mm": 10.854565563116958,
+      "time_s": 0.6519744396209717
+    },
+    {
+      "target_id": 4,
+      "family": "random_convex",
+      "is_convex": true,
+      "iou": 0.7776917351702529,
+      "rms_mm": 56.725227593846135,
+      "time_s": 0.7006864547729492
+    },
+    {
+      "target_id": 5,
+      "family": "star",
+      "is_convex": false,
+      "iou": 0.61735053342674,
+      "rms_mm": 41.835777429288136,
+      "time_s": 0.6265618801116943
+    },
+    {
+      "target_id": 6,
+      "family": "banana",
+      "is_convex": false,
+      "iou": 0.6453837376883953,
+      "rms_mm": 14.576394741734909,
+      "time_s": 0.5969572067260742
+    },
+    {
+      "target_id": 7,
+      "family": "random_concave",
+      "is_convex": false,
+      "iou": 0.6302105165301868,
+      "rms_mm": 65.72756934060698,
+      "time_s": 0.6354310512542725
+    },
+    {
+      "target_id": 8,
+      "family": "star",
+      "is_convex": false,
+      "iou": 0.6466282009909787,
+      "rms_mm": 34.80101003990497,
+      "time_s": 0.6937253475189209
+    },
+    {
+      "target_id": 9,
+      "family": "crescent",
+      "is_convex": false,
+      "iou": 0.8124592947092207,
+      "rms_mm": 60.50656658797156,
+      "time_s": 0.6562340259552002
+    }
+  ]
+}

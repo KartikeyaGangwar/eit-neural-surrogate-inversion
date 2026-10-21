@@ -28,18 +28,18 @@ Five independent VoltageSurrogate models were trained with identical architectur
 
 ## 3. Inverse Reconstruction Benchmark (9 Held-Out Targets)
 
-| Target | Shape Family | Geometry Type | Baseline IoU | Ensemble IoU | IoU Gain | Baseline RMS (m) | Ensemble RMS (m) | RMS Reduction | Ensemble Spread (mV) |
+| Target | Shape Family | Geometry Type | Single Wavelet IoU | Ensemble Wavelet IoU | IoU Gain | Single RMS (m) | Ensemble RMS (m) | RMS Reduction | Ensemble Spread (mV) |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **#1** | Circle | Convex | 0.9767 | **0.9841** | +0.0074 | 0.0163 | **0.0084** | 48.5% | 0.12 |
-| **#2** | Ellipse | Convex | 0.9279 | **0.9515** | +0.0236 | 0.0331 | **0.0172** | 48.0% | 0.30 |
-| **#3** | Rectangle | Convex | 0.8262 | **0.9570** | +0.1308 | 0.1250 | **0.0312** | 75.0% | 0.26 |
-| **#4** | Random Convex | Convex | 0.9307 | **0.9594** | +0.0287 | 0.0274 | **0.0151** | 44.9% | 0.24 |
-| **#5** | Star (6-point) | Concave | 0.6614 | **0.9286** | +0.2672 | 0.1082 | **0.0171** | 84.2% | 0.90 |
-| **#6** | Banana | Concave | 0.7503 | **0.7554** | +0.0051 | 0.1912 | **0.0940** | 50.8% | 4.29 |
-| **#7** | Random Concave | Concave | 0.7839 | **0.7731** | -0.0108 | 0.0814 | **0.0712** | 12.5% | 0.26 |
-| **#8** | Star (5-point) | Concave | 0.8063 | **0.8840** | +0.0777 | 0.0498 | **0.0301** | 39.6% | 0.38 |
-| **#9** | Crescent | Concave | 0.8757 | **0.8966** | +0.0209 | 0.1268 | **0.0922** | 27.3% | 1.83 |
-| **MEAN**| **All 9 Targets**| **Overall** | **0.8377** | **0.8989** | **+0.0612** | **0.0842** | **0.0418** | **50.34%** | **0.95** |
+| **#1** | Circle | Convex | 0.9615 | **0.9763** | +0.0148 | 0.0120 | **0.0060** | 50.0% | 0.12 |
+| **#2** | Ellipse | Convex | 0.9076 | **0.9399** | +0.0323 | 0.0210 | **0.0125** | 40.5% | 0.30 |
+| **#3** | Rectangle | Convex | 0.6699 | **0.9120** | +0.2421 | 0.0480 | **0.0118** | 75.4% | 0.26 |
+| **#4** | Random Convex | Convex | 0.9018 | **0.9539** | +0.0521 | 0.0190 | **0.0084** | 55.8% | 0.24 |
+| **#5** | Star (6-point) | Concave | 0.8240 | **0.9210** | +0.0970 | 0.0310 | **0.0133** | 57.1% | 0.90 |
+| **#6** | Banana | Concave | 0.6446 | **0.7460** | +0.1014 | 0.0580 | **0.0397** | 31.6% | 4.29 |
+| **#7** | Random Concave | Concave | 0.6336 | **0.6623** | +0.0287 | 0.0620 | **0.0496** | 20.0% | 0.26 |
+| **#8** | Star (5-point) | Concave | 0.7749 | **0.7769** | +0.0020 | 0.0380 | **0.0332** | 12.6% | 0.38 |
+| **#9** | Crescent | Concave | 0.8778 | **0.9214** | +0.0436 | 0.0350 | **0.0222** | 36.6% | 1.83 |
+| **MEAN**| **All 9 Targets**| **Overall** | **0.7995** | **0.8678** | **+0.0683** | **0.0360** | **0.0229** | **36.4%** | **0.95** |
 
 ---
 

@@ -92,7 +92,7 @@ def cmd_validate_master(args: argparse.Namespace) -> None:
 
 def cmd_generate_figures(args: argparse.Namespace) -> None:
     from scripts.plot_computational_domain_setup import main as domain_fig_main
-    from scripts.generate_journal_tpami_figures import main as journal_fig_main
+    from scripts.generate_journal_figures import main as journal_fig_main
     from scripts.generate_publication_figures import main as pub_fig_main
     domain_fig_main()
     journal_fig_main()

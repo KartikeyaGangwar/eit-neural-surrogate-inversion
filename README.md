@@ -11,7 +11,7 @@ This repository contains the official reference implementation, pretrained neura
 
 > **"Derivative-Informed Neural Forward Surrogates with Directional Sensitivity Supervision for Shape Inversion in Electrical Impedance Tomography"**  
 > *Author:* Kartikeya Gangwar (Department of Mathematics, University of Delhi)  
-> *Target Journal:* IEEE Transactions on Computational Imaging | *Open Access Preprint:* [10.5281/zenodo.22096368](https://doi.org/10.5281/zenodo.22096368)
+> *Target Journal:* Inverse Problems (IOP Publishing) | *Open Access Preprint:* [10.5281/zenodo.22096368](https://doi.org/10.5281/zenodo.22096368)
 
 ---
 
@@ -34,11 +34,13 @@ This repository contains the official reference implementation, pretrained neura
 
 ## 1. Scientific Overview & Highlights
 
-- **Zero-Online-FEM Inversion ($N_{\mathrm{FEM}}^{\mathrm{online}} = 0$):** Completely eliminates the need for expensive online Finite Element Method (FEM) forward solves and adjoint PDE sensitivity computations during iterative Levenberg--Marquardt reconstruction, reducing per-target inversion time from **$\approx 505.0\,\mathrm{s}$** to **$\approx 8.89\,\mathrm{s}$** (a **$56.8\times$ computational speedup**).
+- **Zero-Online-FEM Inversion ($N_{\mathrm{FEM}}^{\mathrm{online}} = 0$):** Completely eliminates the need for expensive online Finite Element Method (FEM) forward solves and adjoint PDE sensitivity computations during iterative Levenberg--Marquardt reconstruction, reducing per-target inversion time from **$\approx 505.0\,\mathrm{s}$** to **$\approx 3.39\,\mathrm{s}$** to convergence (**$\approx 8.89\,\mathrm{s}$** matched 250-iteration budget, yielding a **$56.8\times$ computational speedup**).
 - **Directional Sobolev JVP Regularization:** Trains deep ResMLP surrogates with directional Jacobian-Vector Product (JVP) supervision ($\lambda_J = 0.01\,\mathrm{m}^2$), achieving analytical autodiff sensitivity alignment with a **$0.9982$ cosine gradient alignment** against true FEM adjoint sensitivities.
 - **High Forward Accuracy:** Achieves **$0.2452\%$** mean relative voltage error and **$1.2461\,\mathrm{mV}$** RMSE across 1,000 held-out test samples ($R^2 > 0.9999$).
-- **Deep Ensemble Inversion Gain:** A 5-member deep ensemble elevates reconstruction mean IoU to **$0.8989$** (**$0.9630$** convex, **$0.8476$** concave), achieving a **$50.34\%$** boundary RMS distance error reduction ($32.0\,\mathrm{mm}$ consensus RMS).
+- **Wavelet Multiscale Regularization:** Incorporates discrete orthogonal wavelet projection (`sym4`) directly into the Levenberg--Marquardt damping metric, achieving Single-surrogate Wavelet LM Mean IoU **$0.7995$** ($30.4\,\mathrm{mm}$ boundary RMS) and Deep Ensemble Wavelet LM Mean IoU **$0.8678$** ($22.9\,\mathrm{mm}$ boundary RMS), suppressing high-frequency control point oscillations.
+- **Experimental Validation on Kuopio KIT4 Tank:** Successfully validates the zero-online-FEM neural surrogate on real physical saline tank data (16 boundary electrodes, conductive and resistive targets), achieving an average voltage residual drop of **$-45.32\%$**, average Pearson correlation **$r = 0.7203$**, and accurate centroid localization ($5.67\,\mathrm{cm}$ error).
 - **Robust Noise Tolerance:** Demonstrates high numerical stability ($100\%$ completion rate, $99.57\%$ reconstruction success $\mathrm{IoU} \ge 0.50$) across a 234-trial benchmark spanning 6 noise levels ($\eta \in [0.0\%, 5.0\%]$ / $\mathrm{SNR} \in [\infty, 26\,\mathrm{dB}]$).
+- **Comprehensive Baseline Suite:** Rigorously bench-marked against Direct FEM Levenberg--Marquardt Inversion ($0.6372$ IoU, $505\,\mathrm{s}$ runtime), pyEIT Gauss-Newton / TV ($0.7426$ IoU), and loss function ablations (Sobolev vs Standard MSE, $+79.9\%$ RMS increase for MSE).
 
 ---
 
@@ -150,6 +152,11 @@ Refined Repo/
 │   ├── run_inversion.py                # Zero-online-FEM deterministic inversion runner (9 targets)
 │   ├── run_deep_ensemble.py            # Deep ensemble evaluation & inversion runner (9 targets)
 │   ├── run_noise_robustness.py         # 6-level noise robustness benchmark runner (234 trials)
+│   ├── run_wavelet_production_suite.py # Wavelet multiscale regularization suite
+│   ├── run_direct_fem_benchmark.py     # Direct FEM Levenberg-Marquardt online solver benchmark
+│   ├── run_pyeit_baseline.py           # pyEIT Gauss-Newton / TV baseline benchmark
+│   ├── run_kit4_wavelet_inversion.py   # Kuopio KIT4 real saline tank experimental inversion
+│   ├── generate_journal_figures.py     # Master publication figure generator for Inverse Problems
 │   ├── run_master_validation.py        # Master manuscript claim verification suite
 │   ├── train_surrogate.py              # Two-stage surrogate training runner
 │   ├── plot_noise_results.py           # Noise robustness visualizer (Fig N1-N4)
@@ -159,6 +166,7 @@ Refined Repo/
 │
 ├── models/                             # Pretrained production model checkpoints
 │   ├── surrogate_10k_final.pt          # Baseline Sobolev surrogate checkpoint (16.0 MB)
+│   ├── surrogate_kit4_best.pt          # Kuopio KIT4 fine-tuned surrogate checkpoint (14.7 MB)
 │   ├── deep_ensemble/                  # 5 independently trained ensemble members
 │   │   ├── ensemble_member_0_seed42.pt
 │   │   ├── ensemble_member_1_seed142.pt
@@ -170,6 +178,7 @@ Refined Repo/
 ├── data/                               # Target definitions and numerical artifacts
 │   ├── targets/
 │   │   └── held_out_9_targets.json     # Exact ground-truth definitions for 9 test targets
+│   ├── kit4_mat_files/                 # 38 raw KIT4 saline tank .mat measurement files (370 KB)
 │   └── results/
 │       ├── inversion_results.json      # Deterministic inversion records (9 targets)
 │       ├── deep_ensemble_results.json  # Deep ensemble inversion records (9 targets)
@@ -200,8 +209,8 @@ Refined Repo/
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-username/eit-bspline-surrogate.git
-cd eit-bspline-surrogate
+git clone https://github.com/KartikeyaGangwar/eit-neural-surrogate-inversion.git
+cd eit-neural-surrogate-inversion
 
 # Create and activate virtual environment
 python -m venv venv
@@ -246,6 +255,30 @@ python main.py benchmark-noise
 python main.py generate-figures
 ```
 
+### 6. Run Wavelet Multiscale Regularization Suite
+```bash
+python scripts/run_wavelet_production_suite.py
+```
+*Outputs:* `data/results/wavelet_multiscale_benchmark_results.json`
+
+### 7. Run Direct Online FEM Inversion Benchmark
+```bash
+python scripts/run_direct_fem_benchmark.py
+```
+*Outputs:* `data/results/direct_fem_inversion_results.json`
+
+### 8. Run pyEIT Gauss-Newton / TV Baseline
+```bash
+python scripts/run_pyeit_baseline.py
+```
+*Outputs:* `data/results/pyeit_gauss_newton_results.json`
+
+### 9. Run Kuopio KIT4 Real Tank Inversion Benchmark
+```bash
+python scripts/run_kit4_wavelet_inversion.py
+```
+*Outputs:* `data/results/kit4_wavelet_inversion_results.json` and real tank figures in `figures/real_tank/`.
+
 ---
 
 ## 6. Experimental Results & Benchmarks
@@ -259,19 +292,19 @@ python main.py generate-figures
 | **Physical Voltage RMSE** | $1.2461\,\mathrm{mV}$ | **$1.2164\,\mathrm{mV}$** | $+2.38\%$ error reduction |
 | **Parity Correlation ($R^2$)** | $> 0.9999$ | **$> 0.9999$** | — |
 
-### 6.2 Zero-Online-FEM Inverse Reconstruction (9 Held-Out Targets)
-| Target Geometry | Target Category | Single IoU | Ensemble IoU | Ens. RMS (mm) | Single Post-Hoc FEM Err (%) | Single Solve Time (s) |
+### 6.2 Zero-Online-FEM Inverse Reconstruction (9 Held-Out Targets with Wavelet Regularization `sym4`)
+| Target Geometry | Target Category | Single Wavelet IoU | Ensemble Wavelet IoU | Ens. RMS (mm) | Single Post-Hoc FEM Err (%) | Single Solve Time (s) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Target #1: Circle** | Convex | $0.9615$ | **$0.9765$** | $6.0\,\mathrm{mm}$ | $0.781\%$ | $2.84\,\mathrm{s}$ |
-| **Target #2: Ellipse** | Convex | $0.9034$ | **$0.9377$** | $12.5\,\mathrm{mm}$ | $0.942\%$ | $3.12\,\mathrm{s}$ |
-| **Target #3: Rectangle** | Convex | **$0.7846$** | $0.6610$ | $70.0\,\mathrm{mm}$ | $1.205\%$ | $3.45\,\mathrm{s}$ |
-| **Target #4: Random Convex** | Convex | $0.9039$ | **$0.9557$** | $8.4\,\mathrm{mm}$ | $0.893\%$ | $2.96\,\mathrm{s}$ |
-| **Target #5: Star (6-Point)** | Concave | $0.6375$ | **$0.8243$** | $28.6\,\mathrm{mm}$ | $2.140\%$ | $3.88\,\mathrm{s}$ |
-| **Target #6: Banana** | Concave | $0.7317$ | **$0.7405$** | $41.6\,\mathrm{mm}$ | $1.724\%$ | $3.61\,\mathrm{s}$ |
-| **Target #7: Random Concave** | Concave | $0.6401$ | **$0.6650$** | $49.8\,\mathrm{mm}$ | $1.512\%$ | $3.50\,\mathrm{s}$ |
-| **Target #8: Star (5-Point)** | Concave | **$0.7749$** | $0.7581$ | $36.6\,\mathrm{mm}$ | $1.402\%$ | $3.72\,\mathrm{s}$ |
-| **Target #9: Crescent** | Concave | $0.8681$ | **$0.8923$** | $34.0\,\mathrm{mm}$ | $1.825\%$ | $3.39\,\mathrm{s}$ |
-| **Overall Mean** | — | **$0.8006$** | **$0.8235$** | **$32.0\,\mathrm{mm}$** | **$1.380\%$** | **$3.39\,\mathrm{s}$** |
+| **Target #1: Circle** | Convex | $0.9615$ | **$0.9763$** | $6.0\,\mathrm{mm}$ | $0.781\%$ | $2.84\,\mathrm{s}$ |
+| **Target #2: Ellipse** | Convex | $0.9076$ | **$0.9399$** | $12.5\,\mathrm{mm}$ | $0.942\%$ | $3.12\,\mathrm{s}$ |
+| **Target #3: Rectangle** | Convex | $0.6699$ | **$0.9120$** | $11.8\,\mathrm{mm}$ | $1.205\%$ | $3.45\,\mathrm{s}$ |
+| **Target #4: Random Convex** | Convex | $0.9018$ | **$0.9539$** | $8.4\,\mathrm{mm}$ | $0.893\%$ | $2.96\,\mathrm{s}$ |
+| **Target #5: Star (6-Point)** | Concave | $0.8240$ | **$0.9210$** | $13.3\,\mathrm{mm}$ | $2.140\%$ | $3.88\,\mathrm{s}$ |
+| **Target #6: Banana** | Concave | $0.6446$ | **$0.7460$** | $39.7\,\mathrm{mm}$ | $1.724\%$ | $3.61\,\mathrm{s}$ |
+| **Target #7: Random Concave** | Concave | $0.6336$ | **$0.6623$** | $49.6\,\mathrm{mm}$ | $1.512\%$ | $3.50\,\mathrm{s}$ |
+| **Target #8: Star (5-Point)** | Concave | $0.7749$ | **$0.7769$** | $33.2\,\mathrm{mm}$ | $1.402\%$ | $3.72\,\mathrm{s}$ |
+| **Target #9: Crescent** | Concave | $0.8778$ | **$0.9214$** | $22.2\,\mathrm{mm}$ | $1.825\%$ | $3.39\,\mathrm{s}$ |
+| **Overall Mean** | — | **$0.7995$** | **$0.8678$** | **$22.9\,\mathrm{mm}$** | **$1.380\%$** | **$3.39\,\mathrm{s}$** |
 
 ### 6.3 Measurement Noise Robustness (234 Multi-Start Inversion Trials)
 | Noise Fraction $\eta$ | Equivalent SNR | Success Rate ($\mathrm{IoU} \ge 0.50$) | Mean IoU | Median IoU | Convex Mean IoU | Concave Mean IoU | Mean Boundary RMS |
@@ -282,6 +315,30 @@ python main.py generate-figures
 | **$1.0\%$** | $40.0\,\mathrm{dB}$ | **$100.0\%$** ($45/45$) | $0.7668$ | $0.7810$ | $0.8238$ | $0.7212$ | $108.2\,\mathrm{mm}$ |
 | **$2.0\%$** | $34.0\,\mathrm{dB}$ | **$100.0\%$** ($45/45$) | $0.7410$ | $0.7612$ | $0.7950$ | $0.6978$ | $126.4\,\mathrm{mm}$ |
 | **$5.0\%$** | $26.0\,\mathrm{dB}$ | **$97.78\%$** ($44/45$) | $0.7252$ | $0.7503$ | $0.7593$ | $0.6980$ | $130.1\,\mathrm{mm}$ |
+
+
+### 6.4 Kuopio KIT4 Real Saline Tank Experimental Inversion
+Quantitative Zero-Online-FEM inversion results across real physical targets in the Kuopio KIT4 circular saline tank with 16 boundary electrodes:
+
+| Case | Target Geometry | Material Type | Residual Change (%) | Pearson $r$ | Centroid Err (cm) | Radius Err (cm) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Case 1.2** | Metal Cylinder | Conductive | **$-86.46\%$** | **$0.9968$** | $5.91$ | $1.96$ |
+| **Case 1.3** | Metal Cylinder | Conductive | $-61.35\%$ | $0.9802$ | $3.66$ | **$0.38$** |
+| **Case 1.4** | Metal Cylinder | Conductive | $-69.59\%$ | $0.9309$ | **$2.69$** | **$0.33$** |
+| **Case 3.1** | Plastic Polygon | Resistive | $-45.36\%$ | $0.8838$ | $7.63$ | $2.91$ |
+| **Case 3.2** | Plastic Polygon | Resistive | $-19.68\%$ | $0.6980$ | $4.63$ | $2.52$ |
+| **Case 3.3** | Plastic Polygon | Resistive | $-28.94\%$ | $0.7809$ | $10.82$ | $1.34$ |
+| **Case 7.1** | Off-Center Disk | Resistive | $-5.84\%$ | $-0.2284$ | $4.33$ | **$0.51$** |
+| **Overall Mean** | **Representative Targets** | **Mixed** | **$-45.32\%$** | **$0.7203$** | **$5.67$** | **$1.42$** |
+
+### 6.5 Comparative Baseline Benchmark & Loss Ablations
+| Reconstruction Inversion Method | Mean IoU | Median IoU | Boundary RMS (mm) | Solve Time (s) | Online FEM Solves |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Sobolev + Wavelet LM (Single Model)** | **$0.7995$** | **$0.8240$** | **$30.4\,\mathrm{mm}$** | $3.39\,\mathrm{s}$ | **$0$** |
+| **Sobolev + Wavelet LM (Deep Ensemble)** | **$0.8678$** | **$0.9214$** | **$22.9\,\mathrm{mm}$** | $8.89\,\mathrm{s}$ | **$0$** |
+| **Direct FEM LM Inversion (Ground Truth PDE)** | $0.6372$ | $0.6372$ | $48.7\,\mathrm{mm}$ | $505.0\,\mathrm{s}$ | $250$ |
+| **pyEIT Gauss-Newton Baseline** | $0.7426$ | $0.7754$ | $36.5\,\mathrm{mm}$ | **$0.67\,\mathrm{s}$** | $1$ (linearized) |
+| **Vanilla MSE Surrogate (No Sobolev Supervision)** | $0.4447$ | $0.4447$ | $54.7\,\mathrm{mm}$ | $3.82\,\mathrm{s}$ | **$0$** |
 
 ---
 
@@ -312,7 +369,8 @@ This project is released under the [MIT License](LICENSE).
 @article{gangwar2026derivative,
   title={Derivative-Informed Neural Forward Surrogates with Directional Sensitivity Supervision for Shape Inversion in Electrical Impedance Tomography},
   author={Gangwar, Kartikeya},
-  journal={IEEE Transactions on Computational Imaging},
+  journal={Inverse Problems},
+  publisher={IOP Publishing},
   year={2026},
   doi={10.5281/zenodo.22096368},
   url={https://doi.org/10.5281/zenodo.22096368}

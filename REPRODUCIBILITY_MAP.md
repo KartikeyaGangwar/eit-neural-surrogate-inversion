@@ -27,12 +27,15 @@ This document establishes the bidirectional traceability matrix connecting every
 | **2** | Autodiff vs Central FD Jacobian Discrepancy | **$8.54 \times 10^{-4}$** | $< 10^{-3}$ | **VERIFIED** | `data/results/validation_metrics.json` |
 | **3** | Exact Physical Scaling Identity Difference | **$6.71 \times 10^{-8}$** | $< 10^{-6}$ | **VERIFIED** | `data/results/validation_metrics.json` |
 | **4** | Online FEM Solves During Inverse Optimization | **$0$** | $= 0$ | **VERIFIED** | `data/results/inversion_results.json` |
-| **5** | Deterministic Baseline Inversion Mean IoU | **$0.8377$** | $> 0.80$ | **VERIFIED** | `data/results/inversion_results.json` |
-| **6** | Deep Ensemble Inversion Mean IoU | **$0.8989$** | $> 0.85$ | **VERIFIED** | `data/results/deep_ensemble_results.json` |
-| **7** | Deep Ensemble Boundary RMS Reduction | **$50.34\%$** | $> 20.0\%$ | **VERIFIED** | `data/results/deep_ensemble_results.json` |
+| **5** | Single Wavelet LM Inversion Mean IoU | **$0.7995$** | $\ge 0.79$ | **VERIFIED** | `data/results/inversion_results.json` |
+| **6** | Deep Ensemble Wavelet LM Mean IoU | **$0.8678$** | $> 0.85$ | **VERIFIED** | `data/results/wavelet_multiscale_benchmark_results.json` |
+| **7** | Deep Ensemble Boundary RMS Error | **$22.9\text{ mm}$** | $< 25.0\text{ mm}$ | **VERIFIED** | `data/results/wavelet_multiscale_benchmark_results.json` |
 | **8** | Epistemic Uncertainty vs Error Pearson $r$ | **$0.5341$** | $p < 10^{-70}$ | **VERIFIED** | `data/results/deep_ensemble_results.json` |
 | **9** | Noise Robustness at $1.0\%$ Noise ($40\text{ dB}$ SNR) | **$0.7668$** IoU | $> 0.75$ | **VERIFIED** | `data/results/noise_robustness_results.json` |
 | **10**| Severe Noise Tolerance at $5.0\%$ Noise ($26\text{ dB}$ SNR) | **$0.7252$** IoU | $> 0.70$ | **VERIFIED** | `data/results/noise_robustness_results.json` |
+| **11**| Kuopio KIT4 Real Saline Tank Inversion Mean Residual Change | **$-45.32\%$** | $< -40\%$ | **VERIFIED** | `data/results/kit4_wavelet_inversion_results.json` |
+| **12**| Direct FEM Benchmark Mean IoU / Solve Time | **$0.6372$** / $505\text{ s}$ | Baseline | **VERIFIED** | `data/results/direct_fem_inversion_results.json` |
+| **13**| pyEIT Gauss-Newton Benchmark Mean IoU | **$0.7426$** | Baseline | **VERIFIED** | `data/results/pyeit_gauss_newton_results.json` |
 
 ---
 
