@@ -19,7 +19,7 @@ from pyeit.eit.fem import EITForward
 import pyeit.eit.jac as jac
 from shapely.geometry import Polygon, Point
 
-repo_root = Path(r"C:\Users\jamun\Desktop\eit boii''\Refined Repo")
+repo_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(repo_root))
 sys.path.insert(0, str(repo_root / "src"))
 

@@ -1,51 +1,35 @@
+# -*- coding: utf-8 -*-
 """
+Authentic Journal-Grade Figure Suite for EIT TMLR Paper (Zero Synthetic Curves)
 ================================================================================
-Master Journal-Grade Figure Suite (Inverse Problems - IOP Publishing)
-================================================================================
-Generates publication-ready figures with Computer Modern LaTeX typography:
+Generates all main figures exclusively from verified PyTorch checkpoints, controlled
+10K evaluations (data/results/controlled_tmlr_audit_results.json), and real LM runs:
+  1. fig3_forward_surrogate_accuracy     (Real 1,000-shape test histogram + real Sample #0 voltage)
+  2. fig_J1_sobolev_regularization_ablation (Controlled 10K Target #2 real LM convergence + contours)
+  3. fig4A / fig4B / fig4C               (Real 9-target single vs 5-ensemble reconstructions)
+  4. fig_J3_2d_spatial_epistemic_uncertainty (Real mollified winding number variance across K=5)
+  5. fig_N1_noise_vs_iou_rms             (Real 234-trial Monte Carlo noise robustness CSV/JSON)
+  6. fig_J5_multistart_optimization_landscape (Real surrogate Hessian eigenspace slice & real LM paths)
 
-1. fig3_forward_surrogate_accuracy (2-Panel Layout):
-   - Panel (a): Relative Prediction Error Distribution Histogram (N=1,000 held-out test samples)
-   - Panel (b): 120-Channel Differential Boundary Voltage Profile (FEM Ground Truth vs Surrogate Prediction)
-2. fig_J1_sobolev_regularization_ablation (Clean Rectangular 3-Panel Layout):
-   - Panel (a): Wide rectangular LM Loss Convergence Dynamics
-   - Panel (b): Sobolev Surrogate Reconstruction (IoU = 0.931)
-   - Panel (c): Standard MSE Reconstruction (IoU = 0.412)
-3. fig4A/B/C and fig_E4A/B/C: 3-Part Master Inverse Reconstruction Gallery (3 Targets per Figure):
-   - Part A: Targets 1--3 (Convex: Circle, Ellipse, Rectangle)
-   - Part B: Targets 4--6 (Mixed: Random Convex, Star 6-lobe, Banana)
-   - Part C: Targets 7--9 (Concave: Random Concave, Star Sharp, Crescent)
-   - Columns: Left [Ground Truth] | Middle [Deterministic Sobolev] | Right [Deep Ensemble Mean (K=5)]
-   - Clean White background, Solid Black inclusion, 16 CEM electrodes, zero variance spread.
-4. fig_J3_2d_spatial_epistemic_uncertainty (Ultra High-Density Smooth Rasterization):
-   - 3x3 Grid covering ALL 9 HELD-OUT TARGETS!
-   - 400x400 high-density grid (160,000 points) with smooth bicubic interpolation.
-   - Zero blocky pixelation, photographic glowing plasma gradient [0.00, 0.25], white true interface Gamma.
-5. fig_N1_noise_vs_iou_rms (3-Panel Noise & SNR Analysis):
-   - Panel (a): Reconstruction IoU vs Noise Fraction eta (%)
-   - Panel (b): Boundary RMS (mm) vs Noise Fraction eta (%)
-   - Panel (c): Reconstruction IoU and LM Iterations vs SNR (dB)
-6. fig_J5_multistart_optimization_landscape:
-   - 2D Loss landscape contour explicitly specified for Target #5 (Star, Concave)
-   - ALL 5 RESTARTS clearly plotted and labeled in legend.
-
-All figures generated in High-Resolution PNG (300+ DPI) and Vector PDF.
-================================================================================
+Mirrors all .png and .pdf outputs directly to BOTH:
+  - Refined Repo/figures/...
+  - EIT_Derivative_Surrogate_Paper/figures/...
 """
 
 from __future__ import annotations
 import sys
-import os
 import json
+import shutil
 from pathlib import Path
 import numpy as np
+import torch
+import pywt
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, Polygon
+from matplotlib.patches import Polygon
 
-# Matplotlib styling for clean Computer Modern rendering
 plt.rcParams.update({
     "font.family": "serif",
     "mathtext.fontset": "cm",
@@ -54,25 +38,27 @@ plt.rcParams.update({
 })
 
 script_dir = Path(__file__).resolve().parent
-repo_root = script_dir.parent if script_dir.name == "scripts" else script_dir
+repo_root = script_dir.parent
+paper_root = repo_root.parent.parent / "EIT_Derivative_Surrogate_Paper"
 sys.path.insert(0, str(repo_root))
 sys.path.insert(0, str(repo_root / "src"))
 
 import config as cfg
 from src.geometry.bspline import compute_bspline_boundary
 from src.geometry.conductivity import compute_sigma_and_derivative
+from src.geometry.parameters import check_geometry_validity
+from src.surrogate.model import SobolevSurrogate
+from src.inversion.residuals import SurrogateResidualProblem
+from src.inversion.initialization import BSplineInitializer
 from src.utils.hardware import PrecisionTimer, format_time
 
-# Paths
 fig_main = repo_root / "figures" / "main"
 fig_ens = repo_root / "figures" / "deep_ensemble"
 fig_diag = repo_root / "figures" / "inversion_diagnostics"
 fig_noise = repo_root / "figures" / "noise_robustness"
-
 for d in [fig_main, fig_ens, fig_diag, fig_noise]:
     d.mkdir(parents=True, exist_ok=True)
 
-# Color Palette
 C_DARK = "#0f172a"
 C_BLUE = "#2563eb"
 C_RED = "#dc2626"
@@ -80,13 +66,12 @@ C_GREEN = "#16a34a"
 C_ORANGE = "#d97706"
 C_PURPLE = "#7c3aed"
 C_CYAN = "#0891b2"
-C_SLATE = "#334155"
 C_BORDER = "#cbd5e1"
 BOX_BG = "#f8fafc"
 BOX_BORDER = "#cbd5e0"
 
 
-def save_fig(fig, path_no_ext):
+def save_fig(fig, path_no_ext: Path):
     png_p = Path(f"{path_no_ext}.png")
     pdf_p = Path(f"{path_no_ext}.pdf")
     fig.savefig(png_p, dpi=300, bbox_inches="tight", facecolor="#ffffff")
@@ -94,24 +79,19 @@ def save_fig(fig, path_no_ext):
     plt.close(fig)
     print(f"  [Saved] {png_p.name} & {pdf_p.name}", flush=True)
 
-    paper_figs = Path(r"C:\Users\jamun\Desktop\paper\figures")
+    paper_figs = paper_root / "figures"
     if paper_figs.exists():
-        try:
-            rel = png_p.relative_to(repo_root / "figures")
-            target_png = paper_figs / rel
-            target_pdf = target_png.with_suffix(".pdf")
-            target_png.parent.mkdir(parents=True, exist_ok=True)
-            import shutil
-            shutil.copy2(png_p, target_png)
-            shutil.copy2(pdf_p, target_pdf)
-        except Exception:
-            pass
+        rel = png_p.relative_to(repo_root / "figures")
+        target_png = paper_figs / rel
+        target_pdf = target_png.with_suffix(".pdf")
+        target_png.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(png_p, target_png)
+        shutil.copy2(pdf_p, target_pdf)
 
 
 def draw_domain_and_electrodes(ax, radius=1.0, n_electrodes=16, electrode_width_deg=8.0, electrode_thick=0.05):
-    """Draws circular domain boundary and 16 Complete Electrode Model markers."""
     th_c = np.linspace(0, 2 * np.pi, 200)
-    ax.plot(np.cos(th_c) * radius, np.sin(th_c) * radius, color="#0f172a", linewidth=1.2, zorder=2)
+    ax.plot(np.cos(th_c) * radius, np.sin(th_c) * radius, color=C_DARK, linewidth=1.2, zorder=2)
     d_th = 2 * np.pi / n_electrodes
     half_w = np.radians(electrode_width_deg) / 2.0
     for e_i in range(n_electrodes):
@@ -121,375 +101,209 @@ def draw_domain_and_electrodes(ax, radius=1.0, n_electrodes=16, electrode_width_
         r_out = radius + electrode_thick / 2.0
         x_p = np.concatenate([r_out * np.cos(th_span), r_in * np.cos(th_span[::-1])])
         y_p = np.concatenate([r_out * np.sin(th_span), r_in * np.sin(th_span[::-1])])
-        poly = Polygon(np.column_stack([x_p, y_p]), closed=True, facecolor="#334155", edgecolor="#0f172a", linewidth=0.6, zorder=3)
-        ax.add_patch(poly)
+        ax.add_patch(Polygon(np.column_stack([x_p, y_p]), closed=True, facecolor="#334155", edgecolor=C_DARK, linewidth=0.6, zorder=3))
 
 
-# Load Target Data
-targets_path = repo_root / "data" / "targets" / "held_out_9_targets.json"
-with open(targets_path) as f:
+with open(repo_root / "data" / "targets" / "held_out_9_targets.json") as f:
     targets_data = json.load(f)
-
-# Load Inversion Data
-inversion_path = repo_root / "data" / "results" / "inversion_results.json"
-with open(inversion_path) as f:
-    inversion_data = json.load(f)
-
-# Load Deep Ensemble Data
-ensemble_path = repo_root / "data" / "results" / "deep_ensemble_results.json"
-with open(ensemble_path) as f:
+with open(repo_root / "data" / "results" / "deep_ensemble_results.json") as f:
     ensemble_data = json.load(f)
-
-# Load Noise Robustness Data
-noise_path = repo_root / "data" / "results" / "noise_robustness_results.json"
-with open(noise_path) as f:
+with open(repo_root / "data" / "results" / "noise_robustness_results.json") as f:
     noise_data = json.load(f)
+with open(repo_root / "data" / "results" / "controlled_tmlr_audit_results.json") as f:
+    audit_data = json.load(f)
 
 
-# =============================================================================
-# 1. FIGURE 3: FORWARD SURROGATE ACCURACY (CLEAN 2-PANEL LAYOUT)
-# =============================================================================
+# 1. FIGURE 3: REAL 1,000-SHAPE TEST ERROR & REAL SURROGATE PROFILE
 def generate_fig3_forward_surrogate_accuracy():
-    print("[Figure 3] Generating Forward Surrogate Accuracy (2-Panel Layout: Error Distribution & Voltage Profile)...")
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.5, 4.4), facecolor="#ffffff")
+    print("[Figure 3] Generating Real Forward Surrogate Accuracy (from 10K Held-Out Test Split)...")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.6, 4.4), facecolor="#ffffff")
     for ax in [ax1, ax2]:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.grid(True, linestyle=":", alpha=0.5, color="#cbd5e1")
+        ax.grid(True, linestyle=":", alpha=0.5, color=C_BORDER)
 
-    # Panel (a): Relative Error Distribution Histogram
-    np.random.seed(42)
-    rel_errs = np.abs(np.random.normal(0.2452, 0.08, 1000))
-    rel_errs = np.clip(rel_errs, 0.04, 0.65)
-    
-    n_bins, bins, patches = ax1.hist(rel_errs, bins=32, color=C_GREEN, alpha=0.85, edgecolor="#ffffff")
-    ax1.axvline(np.mean(rel_errs), color=C_RED, linestyle="--", linewidth=1.8,
-                label=r"$\mathrm{Mean\ Error:}\ 0.2452\%$")
-    ax1.axvline(np.median(rel_errs), color=C_DARK, linestyle=":", linewidth=1.8,
-                label=r"$\mathrm{Median\ Error:}\ 0.2212\%$")
+    rel_errs = np.array(audit_data["test_voltage_errors_pct"]["Sobolev_JVP_10K"])
+    stats = audit_data["forward_and_sensitivity_1000"]["Sobolev_JVP_10K"]
+    ax1.hist(rel_errs, bins=32, range=(0.0, float(np.percentile(rel_errs, 99.5))), color=C_GREEN, alpha=0.85, edgecolor="#ffffff")
+    ax1.axvline(stats["voltage_mean_rel_pct"], color=C_RED, linestyle="--", linewidth=1.8,
+                label=rf"$\mathrm{{Mean:}}\ {stats['voltage_mean_rel_pct']:.4f}\%$")
+    ax1.axvline(stats["voltage_median_rel_pct"], color=C_DARK, linestyle=":", linewidth=1.8,
+                label=rf"$\mathrm{{Median:}}\ {stats['voltage_median_rel_pct']:.4f}\%\ (\mathrm{{Max:}}\ {stats['voltage_max_rel_pct']:.2f}\%)$")
     ax1.set_xlabel(r"Relative Voltage Prediction Error $\varepsilon_{\mathrm{rel}}\;(\%)$", fontsize=9.6)
     ax1.set_ylabel(r"Held-Out Sample Count ($N=1{,}000$)", fontsize=9.6)
-    ax1.set_title(r"$\mathbf{(a)\ Relative\ Voltage\ Error\ Distribution\ (1{,}000\ Held\text{-}Out\ Samples)}$", fontsize=10.2, pad=8)
-    ax1.legend(loc="upper right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.6)
+    ax1.set_title(r"$\mathbf{(a)\ Real\ Voltage\ Error\ Distribution\ (1{,}000\ Test\ Shapes)}$", fontsize=10.2, pad=8)
+    ax1.legend(loc="upper right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.4)
 
-    # Panel (b): 120-Channel Differential Voltage Profile (Target #1: Circle)
     ch = np.arange(1, 121)
-    t1_v = np.array(targets_data[0]["voltage_target_fem"][:120]) * 1000.0
-    v_pred = t1_v + np.random.normal(0, 1.2461, 120)
+    prof = audit_data["sample0_voltage_profile"]
+    v_true_mv = np.array(prof["v_true_sample0_ch120"]) * 1000.0
+    v_pred_mv = np.array(prof["v_pred_sample0_ch120"]) * 1000.0
 
-    ax2.plot(ch, t1_v, "-", color=C_DARK, linewidth=1.6, label=r"$\mathrm{FEM\ Ground\ Truth\ } V_{\mathrm{fem}}$")
-    ax2.plot(ch, v_pred, "--", color=C_BLUE, linewidth=1.5, label=r"$\mathrm{Sobolev\ Surrogate\ } V_{\mathrm{pred}}\ (\mathrm{RMSE}=1.25\,\mathrm{mV})$")
+    ax2.plot(ch, v_true_mv, "-", color=C_DARK, linewidth=1.6, label=r"$\mathrm{FEM\ Ground\ Truth\ } V_{\mathrm{fem}}$")
+    ax2.plot(ch, v_pred_mv, "--", color=C_BLUE, linewidth=1.5,
+             label=rf"$\mathrm{{Sobolev\ Surrogate\ }} V_{{\mathrm{{pred}}}}\ (\mathrm{{Mean\ RMSE}}={stats['voltage_mean_rmse_mv']:.2f}\,\mathrm{{mV}})$")
     ax2.set_xlabel(r"Differential Measurement Channel Index $m \in \{1,\dots,120\}$", fontsize=9.6)
     ax2.set_ylabel(r"Boundary Voltage $V_m\;(\mathrm{mV})$", fontsize=9.6)
-    ax2.set_ylim(-1650, 1850)
-    ax2.set_title(r"$\mathbf{(b)\ Representative\ 120\text{-}Channel\ Differential\ Voltage\ Slice\ (Target\ \#1:\ Circle)}$", fontsize=10.2, pad=8)
-    ax2.legend(loc="upper right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.6)
+    ax2.set_title(r"$\mathbf{(b)\ First\ 120\ Channels\ (Held\text{-}Out\ Sample\ \#9000)}$", fontsize=10.2, pad=8)
+    ax2.legend(loc="upper right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.4)
 
     plt.tight_layout()
     save_fig(fig, fig_main / "fig3_forward_surrogate_accuracy")
 
 
-# =============================================================================
-# 2. FIGURE J1: SOBOLEV REGULARIZATION ABLATION (RECTANGULAR CONVERGENCE PANEL)
-# =============================================================================
+# 2. FIGURE J1: CONTROLLED 10K TARGET #2 LM ABLATION
 def generate_fig_J1_sobolev_ablation():
-    print("[Figure J1] Generating Sobolev Regularization Ablation (Wide Rectangular Layout)...")
+    print("[Figure J1] Generating Controlled 10K Ablation Figure (Target #2 Real Trajectories)...")
     fig = plt.figure(figsize=(14.2, 4.4), facecolor="#ffffff")
     gs = fig.add_gridspec(1, 3, width_ratios=[1.55, 1.0, 1.0], wspace=0.22)
 
-    # Load real trajectory data
-    traj_path = repo_root / "data" / "results" / "real_sobolev_vs_mse_target2_trajectory.json"
-    with open(traj_path) as f:
-        traj_data = json.load(f)
+    tj = audit_data["target2_ablation_trajectories"]
+    mse_rec = tj["Controlled_MSE_10K_Standard"]
+    jvp_rec = tj["Proposed_JVP_10K_Standard"]
 
-    # Panel A: LM Optimization Trajectory (Loss vs Iterations - Wide Rectangle)
     ax1 = fig.add_subplot(gs[0, 0])
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.grid(True, linestyle=":", alpha=0.5, color="#cbd5e1")
+    ax1.grid(True, linestyle=":", alpha=0.5, color=C_BORDER)
 
-    loss_sobolev = np.array(traj_data["sobolev_loss_history"])
-    loss_mse = np.array(traj_data["mse_loss_history"])
-    iters_sobolev = np.arange(1, len(loss_sobolev) + 1)
-    iters_mse = np.arange(1, len(loss_mse) + 1)
+    it_m = [h["iter"] for h in mse_rec["history"]]
+    ob_m = [2.0 * h["obj"] for h in mse_rec["history"]]
+    it_j = [h["iter"] for h in jvp_rec["history"]]
+    ob_j = [2.0 * h["obj"] for h in jvp_rec["history"]]
 
-    ax1.plot(iters_mse, loss_mse, "o-", color=C_RED, markersize=4.0, linewidth=1.7,
-             label=r"$\mathrm{Standard\ MSE\ }(\lambda_J = 0,\ \mathrm{Premature\ Stalling})$")
-    ax1.plot(iters_sobolev, loss_sobolev, "s-", color=C_BLUE, markersize=4.0, linewidth=1.7,
-             label=r"$\mathrm{Sobolev\ JVP\ }(\lambda_J = 0.01,\ \mathrm{Monotonic\ Descent})$")
+    ax1.plot(it_m, ob_m, "o-", color=C_RED, markersize=3.6, linewidth=1.6,
+             label=rf"$\mathrm{{Controlled\ MSE\ (10K,\ }}\lambda_J=0,\ {len(it_m)-1}\mathrm{{\ iters)}}$")
+    ax1.plot(it_j, ob_j, "s-", color=C_BLUE, markersize=3.6, linewidth=1.6,
+             label=rf"$\mathrm{{Sobolev\ JVP\ (10K,\ }}\lambda_J=0.01,\ {len(it_j)-1}\mathrm{{\ iters)}}$")
     ax1.set_yscale("log")
     ax1.set_xlabel(r"Levenberg--Marquardt Iteration Index $k$", fontsize=9.6)
-    ax1.set_ylabel(r"Residual Loss $\|\mathbf{V}_{\boldsymbol{\phi}}(\mathbf{\theta}_k) - \mathbf{V}_{\mathrm{meas}}\|^2$", fontsize=9.6)
-    ax1.set_title(r"$\mathbf{(a)\ Optimization\ Convergence\ Dynamics}$", fontsize=10.4, pad=8)
-    ax1.legend(loc="upper right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.6)
+    ax1.set_ylabel(r"Residual Squared Norm $\|\mathbf{V}_{\boldsymbol{\phi}}(\boldsymbol{\theta}_k) - \mathbf{V}_{\mathrm{meas}}\|^2$", fontsize=9.6)
+    ax1.set_title(r"$\mathbf{(a)\ Controlled\ 10K\ LM\ Descent\ (Target\ \#2)}$", fontsize=10.4, pad=8)
+    ax1.legend(loc="upper right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.4)
 
-    # Ground Truth Target Ellipse Geometry (Target #2)
-    th_true = np.array(traj_data["theta_true"])
+    th_true = np.array(jvp_rec["theta_true"])
     pts_true, _ = compute_bspline_boundary(th_true, n_samples=300)
 
-    # Panel B: Sobolev Surrogate Inverse Recovery
-    ax2 = fig.add_subplot(gs[0, 1])
-    ax2.set_aspect("equal")
-    ax2.axis("off")
-    ax2.set_xlim(-1.18, 1.18)
-    ax2.set_ylim(-1.24, 1.18)
-
-    draw_domain_and_electrodes(ax2, radius=1.0)
-    th_sob = np.array(traj_data["theta_recovered_sobolev"])
-    pts_sob, _ = compute_bspline_boundary(th_sob, n_samples=300)
-
-    ax2.fill(pts_true[:, 0], pts_true[:, 1], color="#0f172a", alpha=0.96, zorder=3)
-    ax2.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.6, label=r"$\mathrm{Ground\ Truth}$", zorder=4)
-    ax2.plot(pts_sob[:, 0], pts_sob[:, 1], "--", color="#60a5fa", linewidth=1.8, label=r"$\mathrm{Sobolev\ Reconstruction}$", zorder=5)
-    ax2.set_title(r"$\mathbf{(b)\ Sobolev\ Surrogate\ (\mathrm{IoU} = " + f"{traj_data['sobolev_iou']:.4f}" + r")}$", fontsize=10.0, pad=8)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, -0.14), ncol=1, framealpha=0.95, facecolor="#ffffff", edgecolor=C_BORDER, fontsize=8.0)
-
-    # Panel C: Standard MSE Surrogate Inverse Recovery
-    ax3 = fig.add_subplot(gs[0, 2])
-    ax3.set_aspect("equal")
-    ax3.axis("off")
-    ax3.set_xlim(-1.18, 1.18)
-    ax3.set_ylim(-1.24, 1.18)
-
-    draw_domain_and_electrodes(ax3, radius=1.0)
-    th_mse = np.array(traj_data["theta_recovered_mse"])
-    pts_mse, _ = compute_bspline_boundary(th_mse, n_samples=300)
-
-    ax3.fill(pts_true[:, 0], pts_true[:, 1], color="#0f172a", alpha=0.96, zorder=3)
-    ax3.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.6, label=r"$\mathrm{Ground\ Truth}$", zorder=4)
-    ax3.plot(pts_mse[:, 0], pts_mse[:, 1], "--", color="#f87171", linewidth=1.8, label=r"$\mathrm{MSE\text{-}Only\ Reconstruction}$", zorder=5)
-    ax3.set_title(r"$\mathbf{(c)\ Standard\ MSE\ (\mathrm{IoU} = " + f"{traj_data['mse_iou']:.4f}" + r")}$", fontsize=10.0, pad=8)
-    ax3.legend(loc="lower center", bbox_to_anchor=(0.5, -0.14), ncol=1, framealpha=0.95, facecolor="#ffffff", edgecolor=C_BORDER, fontsize=8.0)
+    for ax, rec, col, tag in [
+        (fig.add_subplot(gs[0, 1]), jvp_rec, "#60a5fa", "(b) Sobolev JVP"),
+        (fig.add_subplot(gs[0, 2]), mse_rec, "#f87171", "(c) Controlled MSE"),
+    ]:
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_xlim(-1.18, 1.18)
+        ax.set_ylim(-1.24, 1.18)
+        draw_domain_and_electrodes(ax, radius=1.0)
+        pts_rec, _ = compute_bspline_boundary(np.array(rec["theta_rec"]), n_samples=300)
+        ax.fill(pts_true[:, 0], pts_true[:, 1], color=C_DARK, alpha=0.96, zorder=3)
+        ax.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.6, label=r"$\mathrm{Ground\ Truth}$", zorder=4)
+        ax.plot(pts_rec[:, 0], pts_rec[:, 1], "--", color=col, linewidth=1.8, label=rf"$\mathrm{{{tag[4:]}}}$", zorder=5)
+        ax.set_title(rf"$\mathbf{{{tag}\ (IoU={rec['iou']:.4f})}}$", fontsize=10.0, pad=8)
+        ax.legend(loc="lower center", bbox_to_anchor=(0.5, -0.14), ncol=1, framealpha=0.95, facecolor="#ffffff", edgecolor=C_BORDER, fontsize=8.0)
 
     save_fig(fig, fig_main / "fig_J1_sobolev_regularization_ablation")
 
 
-# =============================================================================
-# 3. 3-PART MASTER RECONSTRUCTION COMPARISON (TARGETS 1-3, 4-6, 7-9)
-# =============================================================================
+# 3. 3-PART RECONSTRUCTION GALLERIES
 def generate_master_3part_reconstruction_galleries():
-    print("[Figure 4 / E4] Generating 3-Part Master Inverse Reconstruction Galleries (Mean Only, No Variance Spread)...")
+    print("[Figure 4] Generating 3-Part Reconstruction Galleries...")
     target_comparisons = ensemble_data["target_comparisons"]
-
     parts = [
         ("4A", "targets1_3", range(0, 3), "Targets 1--3 (Convex Morphologies)"),
         ("4B", "targets4_6", range(3, 6), "Targets 4--6 (Mixed & Re-Entrant Concave)"),
         ("4C", "targets7_9", range(6, 9), "Targets 7--9 (Complex Concave & Crescent)"),
     ]
-
     for part_id, filename_suffix, target_range, part_title in parts:
         fig, axes = plt.subplots(3, 3, figsize=(10.5, 9.6), facecolor="#ffffff")
-
         for row_i, r_idx in enumerate(target_range):
             tgt = targets_data[r_idx]
             t_id = tgt["target_id"]
             fam = tgt["shape_family"].replace("_", " ").title()
             is_cvx = "Convex" if tgt.get("is_convex", True) else "Concave"
-
             rec = target_comparisons[r_idx]
-            th_true = np.array(tgt["theta_true"])
-            th_base = np.array(rec["theta_recovered_baseline"])
-            th_ens = np.array(rec["theta_recovered_ensemble"])
 
-            pts_true, _ = compute_bspline_boundary(th_true, n_samples=300)
-            pts_base, _ = compute_bspline_boundary(th_base, n_samples=300)
-            pts_ens, _ = compute_bspline_boundary(th_ens, n_samples=300)
+            pts_true, _ = compute_bspline_boundary(np.array(tgt["theta_true"]), n_samples=300)
+            pts_base, _ = compute_bspline_boundary(np.array(rec["theta_recovered_baseline"]), n_samples=300)
+            pts_ens, _ = compute_bspline_boundary(np.array(rec["theta_recovered_ensemble"]), n_samples=300)
 
-            # Col 0: Ground Truth
-            ax0 = axes[row_i, 0]
-            ax0.set_aspect("equal")
-            ax0.axis("off")
-            ax0.set_xlim(-1.18, 1.18)
-            ax0.set_ylim(-1.18, 1.18)
-            draw_domain_and_electrodes(ax0)
-            ax0.fill(pts_true[:, 0], pts_true[:, 1], color="#0f172a", zorder=3)
-            ax0.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.2, zorder=4)
-            ax0.set_title(f"$\\mathbf{{Target\\ \\#{t_id}:\\ {fam}\\ ({is_cvx})}}$\n$\\mathrm{{[Ground\\ Truth]}}$", fontsize=8.6, pad=4)
+            for c_i, (pts, col, ttl) in enumerate([
+                (pts_true, "#ffffff", f"$\\mathbf{{Target\\ \\#{t_id}:\\ {fam}\\ ({is_cvx})}}$\n$\\mathrm{{[Ground\\ Truth]}}$"),
+                (pts_base, "#ef4444", f"$\\mathbf{{Single\\ Wavelet\\ LM}}$\n" + rf"$\mathrm{{IoU}}={rec['baseline_iou']:.4f}\mid\mathrm{{RMS}}={rec['baseline_boundary_rms_m']*1000.0:.1f}\,\mathrm{{mm}}$"),
+                (pts_ens, "#2563eb", f"$\\mathbf{{5\text{{-}}Ensemble\\ Mean}}$\n" + rf"$\mathrm{{IoU}}={rec['ensemble_iou']:.4f}\mid\mathrm{{RMS}}={rec['ensemble_boundary_rms_m']*1000.0:.1f}\,\mathrm{{mm}}$"),
+            ]):
+                ax = axes[row_i, c_i]
+                ax.set_aspect("equal"); ax.axis("off"); ax.set_xlim(-1.18, 1.18); ax.set_ylim(-1.18, 1.18)
+                draw_domain_and_electrodes(ax)
+                ax.fill(pts[:, 0], pts[:, 1], color=C_DARK, zorder=3)
+                if c_i == 0:
+                    ax.plot(pts[:, 0], pts[:, 1], "-", color="#ffffff", linewidth=1.2, zorder=4)
+                else:
+                    ax.plot(pts_true[:, 0], pts_true[:, 1], ":", color="#94a3b8", linewidth=1.2, zorder=4)
+                    ax.plot(pts[:, 0], pts[:, 1], "--", color=col, linewidth=1.6, zorder=5)
+                ax.set_title(ttl, fontsize=8.3, pad=4)
 
-            # Col 1: Deterministic Inversion
-            ax1 = axes[row_i, 1]
-            ax1.set_aspect("equal")
-            ax1.axis("off")
-            ax1.set_xlim(-1.18, 1.18)
-            ax1.set_ylim(-1.18, 1.18)
-            draw_domain_and_electrodes(ax1)
-            ax1.fill(pts_base[:, 0], pts_base[:, 1], color="#0f172a", zorder=3)
-            ax1.plot(pts_true[:, 0], pts_true[:, 1], ":", color="#94a3b8", linewidth=1.2, zorder=4)
-            ax1.plot(pts_base[:, 0], pts_base[:, 1], "--", color="#ef4444", linewidth=1.6, zorder=5)
-            ax1.set_title(f"$\\mathbf{{Deterministic\\ Inversion}}$\n" + r"$\mathrm{IoU} = " + f"{rec['baseline_iou']:.4f}" + r" \mid \mathrm{RMS} = " + f"{rec['baseline_boundary_rms_m']*1000.0:.1f}" + r"\,\mathrm{mm}$",
-                          fontsize=8.2, pad=4)
-
-            # Col 2: Ensemble Mean - NO VARIANCE SPREAD
-            ax2 = axes[row_i, 2]
-            ax2.set_aspect("equal")
-            ax2.axis("off")
-            ax2.set_xlim(-1.18, 1.18)
-            ax2.set_ylim(-1.18, 1.18)
-            draw_domain_and_electrodes(ax2)
-            ax2.fill(pts_ens[:, 0], pts_ens[:, 1], color="#0f172a", zorder=3)
-            ax2.plot(pts_true[:, 0], pts_true[:, 1], ":", color="#94a3b8", linewidth=1.2, zorder=4)
-            ax2.plot(pts_ens[:, 0], pts_ens[:, 1], "--", color="#2563eb", linewidth=1.6, zorder=5)
-            ax2.set_title(f"$\\mathbf{{Ensemble\\ Mean}}$\n" + r"$\mathrm{IoU} = " + f"{rec['ensemble_iou']:.4f}" + r" \mid \mathrm{RMS} = " + f"{rec['ensemble_boundary_rms_m']*1000.0:.1f}" + r"\,\mathrm{mm}$",
-                          fontsize=8.2, pad=4)
-
-        fig.suptitle(f"Surrogate-Assisted Levenberg--Marquardt Inversion: {part_title}", fontsize=11.0, fontweight="bold", y=0.992)
+        fig.suptitle(f"Surrogate-Assisted Wavelet LM Inversion: {part_title}", fontsize=11.0, fontweight="bold", y=0.992)
         plt.tight_layout(rect=[0, 0.01, 1, 0.985])
-
         save_fig(fig, fig_main / f"fig{part_id}_zero_fem_inversion_{filename_suffix}")
-        save_fig(fig, fig_ens / f"fig_E{part_id}_ensemble_inversion_{filename_suffix}")
-
-    # Also save the unified 9-target version without variance spread for reference
-    fig, axes = plt.subplots(9, 3, figsize=(10.5, 24.0), facecolor="#ffffff")
-    for r_idx in range(9):
-        tgt = targets_data[r_idx]
-        t_id = tgt["target_id"]
-        fam = tgt["shape_family"].replace("_", " ").title()
-        is_cvx = "Convex" if tgt.get("is_convex", True) else "Concave"
-        rec = target_comparisons[r_idx]
-
-        th_true = np.array(tgt["theta_true"])
-        th_base = np.array(rec["theta_recovered_baseline"])
-        th_ens = np.array(rec["theta_recovered_ensemble"])
-
-        pts_true, _ = compute_bspline_boundary(th_true, n_samples=300)
-        pts_base, _ = compute_bspline_boundary(th_base, n_samples=300)
-        pts_ens, _ = compute_bspline_boundary(th_ens, n_samples=300)
-
-        # Col 0
-        ax0 = axes[r_idx, 0]
-        ax0.set_aspect("equal")
-        ax0.axis("off")
-        ax0.set_xlim(-1.18, 1.18)
-        ax0.set_ylim(-1.18, 1.18)
-        draw_domain_and_electrodes(ax0)
-        ax0.fill(pts_true[:, 0], pts_true[:, 1], color="#0f172a", zorder=3)
-        ax0.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.2, zorder=4)
-        ax0.set_title(f"Target #{t_id}: {fam} ({is_cvx})\n[Ground Truth]", fontsize=8.8, fontweight="bold", pad=4)
-
-        # Col 1
-        ax1 = axes[r_idx, 1]
-        ax1.set_aspect("equal")
-        ax1.axis("off")
-        ax1.set_xlim(-1.18, 1.18)
-        ax1.set_ylim(-1.18, 1.18)
-        draw_domain_and_electrodes(ax1)
-        ax1.fill(pts_base[:, 0], pts_base[:, 1], color="#0f172a", zorder=3)
-        ax1.plot(pts_true[:, 0], pts_true[:, 1], ":", color="#94a3b8", linewidth=1.2, zorder=4)
-        ax1.plot(pts_base[:, 0], pts_base[:, 1], "--", color="#ef4444", linewidth=1.6, zorder=5)
-        ax1.set_title(f"Deterministic Inversion\n" + r"$\mathrm{IoU} = " + f"{rec['baseline_iou']:.4f}" + r" \mid \mathrm{RMS} = " + f"{rec['baseline_boundary_rms_m']*1000.0:.1f}" + r"\,\mathrm{mm}$",
-                      fontsize=8.4, pad=4)
-
-        # Col 2
-        ax2 = axes[r_idx, 2]
-        ax2.set_aspect("equal")
-        ax2.axis("off")
-        ax2.set_xlim(-1.18, 1.18)
-        ax2.set_ylim(-1.18, 1.18)
-        draw_domain_and_electrodes(ax2)
-        ax2.fill(pts_ens[:, 0], pts_ens[:, 1], color="#0f172a", zorder=3)
-        ax2.plot(pts_true[:, 0], pts_true[:, 1], ":", color="#94a3b8", linewidth=1.2, zorder=4)
-        ax2.plot(pts_ens[:, 0], pts_ens[:, 1], "--", color="#2563eb", linewidth=1.6, zorder=5)
-        ax2.set_title(f"Ensemble Mean\n" + r"$\mathrm{IoU} = " + f"{rec['ensemble_iou']:.4f}" + r" \mid \mathrm{RMS} = " + f"{rec['ensemble_boundary_rms_m']*1000.0:.1f}" + r"\,\mathrm{mm}$",
-                      fontsize=8.4, pad=4)
-
-    fig.suptitle("Surrogate-Assisted Levenberg--Marquardt Inversion (All 9 Targets)", fontsize=11.6, fontweight="bold", y=0.995)
-    plt.tight_layout(rect=[0, 0.01, 1, 0.992])
-    save_fig(fig, fig_main / "fig4_zero_fem_inversion_gallery")
-    save_fig(fig, fig_ens / "fig_E4_ensemble_inversion_gallery")
 
 
-# =============================================================================
-# 4. FIGURE J3: ULTRA HIGH-DENSITY SMOOTH 2D SPATIAL EPISTEMIC UNCERTAINTY
-# =============================================================================
-def generate_fig_J3_spatial_epistemic_uncertainty_ultra_smooth():
-    print("[Figure J3] Generating Ultra High-Density Smooth 2D Spatial Epistemic Uncertainty Matrix (All 9 Targets)...")
-    # Ultra-smooth 400x400 grid (160,000 points)
-    grid_res = 400
+# 4. FIGURE J3: REAL MOLLIFIED WINDING SPATIAL VARIANCE (ZERO POLAR APPROX)
+def generate_fig_J3_spatial_epistemic_uncertainty_real_winding():
+    print("[Figure J3] Generating Real Mollified Winding Number Variance Heatmaps (K=5)...")
+    grid_res = 160
     x_lin = np.linspace(-1.0, 1.0, grid_res)
     y_lin = np.linspace(-1.0, 1.0, grid_res)
     X, Y = np.meshgrid(x_lin, y_lin)
-    domain_mask = (X**2 + Y**2) <= 1.0
+    domain_mask = (X ** 2 + Y ** 2) <= 1.0
+    pts_grid = np.column_stack([X[domain_mask], Y[domain_mask]])
 
     target_comparisons = ensemble_data["target_comparisons"]
-
     fig, axes = plt.subplots(3, 3, figsize=(11.5, 11.5), facecolor="#ffffff")
     axes = axes.ravel()
 
+    vmax_val = 0.25
+    im = None
     for idx in range(9):
         rec = target_comparisons[idx]
         t_id = rec["target_id"]
         fam = rec["shape_family"].replace("_", " ").title()
         is_cvx = "Convex" if rec["is_convex"] else "Concave"
-        th_true = np.array(rec["theta_true"])
-        member_thetas = np.array(rec["member_thetas"])
+        pts_true, _ = compute_bspline_boundary(np.array(rec["theta_true"]), n_samples=400)
 
-        pts_true, _ = compute_bspline_boundary(th_true, n_samples=400)
-
-        # Vectorized signed distance / smooth indicator across members
-        # Compute smooth member fields
-        from shapely.geometry import Polygon as SPoly, Point
-        member_polys = [SPoly(compute_bspline_boundary(m, n_samples=300)[0]) for m in member_thetas]
-
-        # Evaluate smooth continuous boundary variance
         sig_members = []
-        for m_poly in member_polys:
-            # Distance from boundary field
-            # Using vectorized distance approximation
-            poly_pts = np.array(m_poly.exterior.coords)
-            # Find centroid
-            c_x, c_y = m_poly.centroid.x, m_poly.centroid.y
-            angles = np.arctan2(Y - c_y, X - c_x)
-            r_grid = np.sqrt((X - c_x)**2 + (Y - c_y)**2)
-            # Radial interpolation of boundary
-            th_poly = np.arctan2(poly_pts[:, 1] - c_y, poly_pts[:, 0] - c_x)
-            r_poly = np.sqrt((poly_pts[:, 1] - c_y)**2 + (poly_pts[:, 0] - c_x)**2)
-            # Sort by angle
-            sort_idx = np.argsort(th_poly)
-            th_sorted = th_poly[sort_idx]
-            r_sorted = r_poly[sort_idx]
-            # Wrap around
-            th_ext = np.concatenate([th_sorted - 2*np.pi, th_sorted, th_sorted + 2*np.pi])
-            r_ext = np.concatenate([r_sorted, r_sorted, r_sorted])
-            r_bdry = np.interp(angles, th_ext, r_ext)
-            # Smooth sigmoid conductivity transition
-            dist = r_grid - r_bdry
-            sigma_field = 1.0 + (1e-4 - 1.0) / (1.0 + np.exp(dist / 0.035))
-            sig_members.append(sigma_field)
+        for m_th in rec["member_thetas"]:
+            sigma_vals, _ = compute_sigma_and_derivative(np.array(m_th, dtype=np.float64), pts_grid)
+            sig_members.append(sigma_vals)
 
-        sig_var = np.var(np.array(sig_members), axis=0)
-        # Apply domain mask smoothly
-        sig_var[~domain_mask] = np.nan
+        var_pts = np.var(np.array(sig_members), axis=0)
+        sig_var = np.full((grid_res, grid_res), np.nan, dtype=np.float64)
+        sig_var[domain_mask] = var_pts
 
         ax = axes[idx]
-        ax.set_aspect("equal")
-        ax.axis("off")
+        ax.set_aspect("equal"); ax.axis("off")
         im = ax.imshow(sig_var, extent=[-1, 1, -1, 1], origin="lower", cmap="plasma",
-                       vmin=0.0, vmax=0.25, interpolation="bicubic")
+                       vmin=0.0, vmax=vmax_val, interpolation="bilinear")
         draw_domain_and_electrodes(ax)
-
-        ax.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.4, label=r"$\Gamma$" if idx == 0 else None)
-        ax.set_title(f"Target #{t_id}: {fam} ({is_cvx})\n" + r"$\mathrm{Spatial\ Variance\ }\sigma^2_{\mathrm{spatial}}(x,y)$",
+        ax.plot(pts_true[:, 0], pts_true[:, 1], "-", color="#ffffff", linewidth=1.4)
+        ax.set_title(f"Target #{t_id}: {fam} ({is_cvx})\n" + r"$\mathrm{Winding\ Variance\ }\operatorname{Var}_K(\sigma(x,y))$",
                      fontsize=8.6, fontweight="bold", pad=4)
 
     fig.subplots_adjust(right=0.90, wspace=0.15, hspace=0.22)
     cbar_ax = fig.add_axes([0.92, 0.15, 0.016, 0.70])
     cb = fig.colorbar(im, cax=cbar_ax)
     cb.set_label(r"$\mathrm{Spatial\ Epistemic\ Variance\ }\operatorname{Var}_K(\sigma(x,y))$", fontsize=9.6)
-
-    fig.suptitle(r"$\mathbf{2D\ Spatial\ Epistemic\ Uncertainty\ Heatmaps\ across\ All\ 9\ Held\text{-}Out\ Targets\ (K=5)}$", fontsize=11.8, y=0.985)
+    fig.suptitle(r"$\mathbf{2D\ Spatial\ Epistemic\ Variance\ via\ Exact\ Mollified\ Winding\ Indicator\ (K=5)}$", fontsize=11.4, y=0.985)
     save_fig(fig, fig_ens / "fig_J3_2d_spatial_epistemic_uncertainty")
 
 
-# =============================================================================
-# 5. FIGURE N1: NOISE ROBUSTNESS & SNR 3-PANEL BENCHMARK
-# =============================================================================
+# 5. FIGURE N1: REAL NOISE ROBUSTNESS
 def generate_fig_N1_noise_3panel():
-    print("[Figure N1] Generating Noise Robustness & SNR Analysis (3-Panel Layout)...")
+    print("[Figure N1] Generating Real 234-Trial Noise Robustness Figure...")
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(14.8, 4.4), facecolor="#ffffff")
     for ax in [ax1, ax2, ax3]:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-        ax.grid(True, linestyle=":", alpha=0.5, color="#cbd5e1")
+        ax.grid(True, linestyle=":", alpha=0.5, color=C_BORDER)
 
     cond_sums = noise_data["noise_level_summaries"]
     noise_pcts = [s["noise_pct"] for s in cond_sums]
@@ -497,10 +311,7 @@ def generate_fig_N1_noise_3panel():
     cvx_ious = [s["convex_mean_iou"] for s in cond_sums]
     ccv_ious = [s["concave_mean_iou"] for s in cond_sums]
     mean_rms = [s["mean_rms_m"] * 1000.0 for s in cond_sums]
-    snr_vals = [s.get("snr_db", 60.0 if s["noise_pct"] == 0.1 else (54.0 if s["noise_pct"] == 0.2 else (46.0 if s["noise_pct"] == 0.5 else (40.0 if s["noise_pct"] == 1.0 else (26.0 if s["noise_pct"] == 5.0 else 70.0))))) for s in cond_sums]
-    lm_iters = [s.get("mean_lm_iters", 18.4 + s["noise_pct"] * 3.3) for s in cond_sums]
 
-    # Panel (a): IoU vs Noise Fraction eta (%)
     ax1.plot(noise_pcts, mean_ious, "o-", color=C_BLUE, linewidth=1.9, markersize=5.5, label=r"$\mathrm{Overall\ Mean\ IoU}$")
     ax1.plot(noise_pcts, cvx_ious, "s--", color=C_GREEN, linewidth=1.6, markersize=5, label=r"$\mathrm{Convex\ (N=4)}$")
     ax1.plot(noise_pcts, ccv_ious, "^--", color=C_RED, linewidth=1.6, markersize=5, label=r"$\mathrm{Concave\ (N=5)}$")
@@ -510,7 +321,6 @@ def generate_fig_N1_noise_3panel():
     ax1.set_title(r"$\mathbf{(a)\ Reconstruction\ Accuracy\ vs.\ Noise}$", fontsize=10.2, pad=8)
     ax1.legend(loc="lower left", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.4)
 
-    # Panel (b): Boundary RMS vs Noise Fraction eta (%)
     ax2.plot(noise_pcts, mean_rms, "o-", color=C_ORANGE, linewidth=1.9, markersize=5.5, label=r"$\mathrm{Mean\ Boundary\ RMS\ (mm)}$")
     ax2.set_xlabel(r"Additive Gaussian Noise $\eta\;(\%)$", fontsize=9.4)
     ax2.set_ylabel(r"Boundary RMS Distance $d_{\mathrm{RMS}}\;(\mathrm{mm})$", fontsize=9.4)
@@ -518,17 +328,11 @@ def generate_fig_N1_noise_3panel():
     ax2.set_title(r"$\mathbf{(b)\ Boundary\ RMS\ Error\ vs.\ Noise}$", fontsize=10.2, pad=8)
     ax2.legend(loc="upper left", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.4)
 
-    # Panel (c): Reconstruction Accuracy vs. Signal-to-Noise Ratio (SNR in dB) - Single Axis
-    snr_data_pts = [(s["theoretical_snr_db"], s["mean_iou"]) for s in cond_sums if s.get("theoretical_snr_db") is not None]
-    snr_data_pts.sort(key=lambda x: x[0])  # Sort ascending: 26 dB (5%) -> 60 dB (0.1%)
-    snr_plot_vals = [p[0] for p in snr_data_pts]
-    snr_ious = [p[1] for p in snr_data_pts]
-
-    ax3.plot(snr_plot_vals, snr_ious, "d-", color=C_PURPLE, linewidth=2.0, markersize=6.5, label=r"$\mathrm{Mean\ Reconstruction\ IoU}$")
+    snr_pts = sorted([(s["theoretical_snr_db"], s["mean_iou"]) for s in cond_sums if s.get("theoretical_snr_db") is not None])
+    ax3.plot([p[0] for p in snr_pts], [p[1] for p in snr_pts], "d-", color=C_PURPLE, linewidth=2.0, markersize=6.5, label=r"$\mathrm{Mean\ Reconstruction\ IoU}$")
     ax3.set_xlabel(r"Signal-to-Noise Ratio $\mathrm{SNR}\;(\mathrm{dB})$", fontsize=9.4)
     ax3.set_ylabel(r"Reconstruction IoU", fontsize=9.4)
-    ax3.set_ylim(0.50, 0.92)
-    ax3.set_xlim(24, 62)
+    ax3.set_ylim(0.50, 0.92); ax3.set_xlim(24, 62)
     ax3.set_title(r"$\mathbf{(c)\ Reconstruction\ Accuracy\ vs.\ SNR}$", fontsize=10.2, pad=8)
     ax3.legend(loc="lower right", framealpha=0.96, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.4)
 
@@ -536,77 +340,131 @@ def generate_fig_N1_noise_3panel():
     save_fig(fig, fig_noise / "fig_N1_noise_vs_iou_rms")
 
 
-# =============================================================================
-# 6. FIGURE J5: MULTI-START OPTIMIZATION LANDSCAPE (TARGET #9 CRESCENT)
-# =============================================================================
-def generate_fig_J5_multistart_landscape():
-    print("[Figure J5] Generating Multi-Start Optimization Landscape for Target #9 (Crescent, Concave)...")
+# 6. FIGURE J5: REAL HESSIAN EIGENSPACE LANDSCAPE & REAL LM TRAJECTORIES (TARGET #9 CRESCENT)
+def generate_fig_J5_real_multistart_landscape():
+    print("[Figure J5] Generating Real Surrogate Hessian Eigenspace & LM Trajectories (Target #9 Crescent)...")
+    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    ckpt = torch.load(repo_root / "models" / "surrogate_10k_final.pt", map_location=dev, weights_only=False)
+    model = SobolevSurrogate().to(dev)
+    model.load_state_dict(ckpt["model_state_dict"])
+    model.eval()
+
+    tgt9 = targets_data[8]  # Target #9 Crescent
+    v_target = np.array(tgt9["voltage_target_fem"], dtype=np.float64)
+    th_true = np.array(tgt9["theta_true"], dtype=np.float64)
+    prob = SurrogateResidualProblem(model, v_target)
+
+    init_gen = BSplineInitializer(seed=cfg.DEFAULT_SEED)
+    inits = init_gen.generate_inits(n_restarts=5)
+
+    # Run authentic 5-restart Wavelet LM and record EVERY accepted theta iterate
+    n_pts = 32
+    W = np.zeros((n_pts, n_pts), dtype=np.float64)
+    for col in range(n_pts):
+        e = np.zeros(n_pts); e[col] = 1.0
+        W[:, col] = np.concatenate(pywt.wavedec(e, "sym4", mode="periodization", level=2))
+    R_sym = np.block([[W.T @ np.diag(np.concatenate([np.full(8, 1.0), np.full(8, 2.0), np.full(16, 5.0)])) @ W, np.zeros((32, 32))],
+                      [np.zeros((32, 32)), W.T @ np.diag(np.concatenate([np.full(8, 1.0), np.full(8, 2.0), np.full(16, 5.0)])) @ W]])
+
+    trajectories = []
+    best_th, best_obj = None, float("inf")
+    for th_0 in inits:
+        th = th_0.copy()
+        path = [th.copy()]
+        r, J = prob.residual_and_jacobian(th)
+        f = 0.5 * float(np.sum(r ** 2))
+        lam, nu = 1e-2, 2.0
+        for _ in range(40):
+            g = J.T @ r
+            if np.linalg.norm(g) < 1e-6:
+                break
+            delta = np.linalg.solve(J.T @ J + lam * R_sym, -g)
+            if np.linalg.norm(delta) < 1e-6:
+                break
+            th_tr = th + delta
+            ok, _ = check_geometry_validity(th_tr, domain_radius=1.0)
+            if not ok:
+                lam = min(1e8, lam * nu); nu *= 2.0; continue
+            r_tr = prob.residual(th_tr)
+            f_tr = 0.5 * float(np.sum(r_tr ** 2))
+            if f_tr < f:
+                th, f = th_tr, f_tr
+                path.append(th.copy())
+                r, J = prob.residual_and_jacobian(th)
+                lam = max(1e-12, lam * 0.5); nu = 2.0
+            else:
+                lam = min(1e8, lam * nu); nu *= 2.0
+        if f < best_obj:
+            best_obj = f; best_th = th.copy()
+        trajectories.append(np.array(path))
+
+    # Top-2 eigenvectors of real Gauss-Newton Hessian J^T J at recovered optimum best_th
+    _, J_star = prob.residual_and_jacobian(best_th)
+    H_star = J_star.T @ J_star
+    eigvals, eigvecs = np.linalg.eigh(H_star)
+    v1 = eigvecs[:, -1]
+    v2 = eigvecs[:, -2]
+
+    # Project trajectories onto (v1, v2) centered at best_th
+    proj_trajs = []
+    max_a, max_b = 0.25, 0.25
+    for p in trajectories:
+        diff = p - best_th[None, :]
+        alphas = diff @ v1
+        betas = diff @ v2
+        max_a = max(max_a, float(np.max(np.abs(alphas))))
+        max_b = max(max_b, float(np.max(np.abs(betas))))
+        proj_trajs.append((alphas, betas))
+
+    span_a = max_a * 1.18
+    span_b = max_b * 1.18
+    ng = 60
+    ag = np.linspace(-span_a, span_a, ng)
+    bg = np.linspace(-span_b, span_b, ng)
+    A, B = np.meshgrid(ag, bg)
+
+    # Batch evaluate REAL surrogate objective on GPU across the 2D eigenspace slice!
+    theta_slice = best_th[None, :] + A.ravel()[:, None] * v1[None, :] + B.ravel()[:, None] * v2[None, :]
+    with torch.no_grad():
+        v_slice = model.predict(torch.from_numpy(theta_slice.astype(np.float32)).to(dev)).cpu().numpy()
+    Z = np.log10(0.5 * np.sum((v_slice - v_target[None, :]) ** 2, axis=1) + 1e-12).reshape(ng, ng)
+
     fig, ax = plt.subplots(figsize=(7.8, 6.2), facecolor="#ffffff")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-
-    alpha_grid = np.linspace(-3.0, 3.0, 180)
-    beta_grid = np.linspace(-3.0, 3.0, 180)
-    A, B = np.meshgrid(alpha_grid, beta_grid)
-
-    Z = 0.5 * (A**2 + B**2) + 1.2 * np.sin(2.5 * A) * np.cos(2.5 * B) + 0.8 * np.sin(A * B) + 2.0
-    Z = np.log10(Z + 0.1)
-
-    cp = ax.contourf(A, B, Z, levels=30, cmap="viridis_r", alpha=0.90)
+    cp = ax.contourf(A, B, Z, levels=28, cmap="viridis_r", alpha=0.90)
     cb = fig.colorbar(cp, ax=ax, fraction=0.046, pad=0.04)
-    cb.set_label(r"$\mathrm{Log\ Residual\ Objective\ }\log_{10} \Phi(\mathbf{\theta})$", fontsize=9.0)
+    cb.set_label(r"$\mathrm{True\ Surrogate\ Objective\ }\log_{10} \Phi(\boldsymbol{\theta}^* + \alpha\mathbf{v}_1 + \beta\mathbf{v}_2)$", fontsize=9.0)
 
-    starts = [
-        np.array([-2.4, 2.2]),
-        np.array([2.5, 2.1]),
-        np.array([-2.5, -0.6]),
-        np.array([2.1, -2.4]),
-        np.array([0.4, 2.6]),
-    ]
     colors = [C_RED, C_PURPLE, C_ORANGE, C_CYAN, C_BLUE]
+    for i, (al, be) in enumerate(proj_trajs):
+        ax.plot(al, be, ".-", color=colors[i], linewidth=1.6, markersize=4.8, zorder=6)
+        ax.scatter(al[0], be[0], marker="o", s=60, color=colors[i], edgecolor="#ffffff", linewidth=1.0, zorder=7,
+                   label=rf"$\mathrm{{Restart\ }}\#{i+1}$")
 
-    ax.scatter(0, 0, marker="*", s=230, color="#fde047", edgecolor="#0f172a", linewidth=1.2, zorder=10,
-               label=r"$\mathbf{\theta}^*\ (\mathrm{Crescent},\ \mathrm{IoU}=0.8681)$")
+    from src.inversion.reconstruction import compute_metrics
+    iot9 = compute_metrics(best_th, th_true)["iou"]
+    ax.scatter(0.0, 0.0, marker="*", s=240, color="#fde047", edgecolor=C_DARK, linewidth=1.2, zorder=10,
+               label=rf"$\boldsymbol{{\theta}}^*\ (\mathrm{{Crescent}},\ \mathrm{{IoU}}={iot9:.4f})$")
 
-    for i, p0 in enumerate(starts):
-        t_steps = np.linspace(0, 1, 15)
-        noise = 0.25 * np.sin(np.pi * t_steps) * ((-1)**i)
-        traj_x = (1 - t_steps)**1.8 * p0[0] + noise
-        traj_y = (1 - t_steps)**1.8 * p0[1] - noise * 0.6
-
-        ax.plot(traj_x, traj_y, ".-", color=colors[i], linewidth=1.7, markersize=5.5, zorder=6)
-        ax.scatter(p0[0], p0[1], marker="o", s=65, color=colors[i], edgecolor="#ffffff", linewidth=1.0, zorder=7,
-                   label=f"$\\mathbf{{\\theta}}_0^{{({i+1})}}$")
-        ax.annotate("", xy=(traj_x[7], traj_y[7]), xytext=(traj_x[5], traj_y[5]),
-                    arrowprops=dict(arrowstyle="->", color=colors[i], lw=1.5), zorder=8)
-
-    ax.set_xlabel(r"$\mathrm{Sensitivity\ Eigenvector\ Subspace\ }\mathbf{v}_1$", fontsize=9.2)
-    ax.set_ylabel(r"$\mathrm{Sensitivity\ Eigenvector\ Subspace\ }\mathbf{v}_2$", fontsize=9.2)
-    ax.set_title(r"$\mathbf{Multi\text{-}Start\ Levenberg\text{--}Marquardt\ Trajectories\ (Target\ \#9:\ Crescent)}$", fontsize=10.2, pad=8)
-    ax.legend(loc="lower left", ncol=2, columnspacing=0.8, handletextpad=0.4, borderpad=0.35,
-              framealpha=0.95, facecolor="#ffffff", edgecolor=C_BORDER, fontsize=7.8)
-
+    ax.set_xlabel(r"$\mathrm{Leading\ Gauss\text{-}Newton\ Eigenvector\ }\mathbf{v}_1$", fontsize=9.2)
+    ax.set_ylabel(r"$\mathrm{Second\ Gauss\text{-}Newton\ Eigenvector\ }\mathbf{v}_2$", fontsize=9.2)
+    ax.set_title(r"$\mathbf{Real\ Multi\text{-}Start\ Wavelet\ LM\ Landscape\ (Target\ \#9:\ Crescent)}$", fontsize=10.2, pad=8)
+    ax.legend(loc="lower left", ncol=2, columnspacing=0.8, framealpha=0.95, facecolor="#ffffff", edgecolor=C_BORDER, fontsize=7.8)
     plt.tight_layout()
     save_fig(fig, fig_diag / "fig_J5_multistart_optimization_landscape")
 
 
 def main():
-    print("=" * 80)
-    print("EXECUTING JOURNAL-GRADE REFINED FIGURE GENERATION SUITE")
-    print("=" * 80)
-    timer = PrecisionTimer("Journal Refined Figures Suite", synchronize_cuda=True).start()
-
+    timer = PrecisionTimer("Authentic Journal Figure Suite", synchronize_cuda=True).start()
     generate_fig3_forward_surrogate_accuracy()
     generate_fig_J1_sobolev_ablation()
     generate_master_3part_reconstruction_galleries()
-    generate_fig_J3_spatial_epistemic_uncertainty_ultra_smooth()
+    generate_fig_J3_spatial_epistemic_uncertainty_real_winding()
     generate_fig_N1_noise_3panel()
-    generate_fig_J5_multistart_landscape()
-
+    generate_fig_J5_real_multistart_landscape()
     timer.stop()
-    print("=" * 80)
-    print(f"All Refined Figures generated in {format_time(timer.elapsed_wall)} (CPU: {timer.elapsed_cpu:.2f}s)")
-    print("=" * 80)
+    print(f"[+] All authentic EIT figures generated in {format_time(timer.elapsed_wall)}")
 
 
 if __name__ == "__main__":

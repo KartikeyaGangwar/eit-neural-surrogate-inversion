@@ -20,7 +20,7 @@ import numpy as np
 import torch
 import pywt
 
-repo_root = Path(r"C:\Users\jamun\Desktop\eit boii''\Refined Repo")
+repo_root = Path(__file__).resolve().parent.parent
 paper_repo_root = Path(r"C:\Users\jamun\Desktop\paper\Refined Repo")
 sys.path.insert(0, str(repo_root))
 sys.path.insert(0, str(repo_root / "src"))

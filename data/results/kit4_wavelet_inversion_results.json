@@ -1,79 +1,166 @@
 {
+  "1.1": {
+    "case_name": "Resistive Plastic Cylinder",
+    "target_type": "resistive",
+    "residual_change_pct": 22.683592351687302,
+    "pearson_r": 0.8121319877030064,
+    "r2_score": 0.6545454531477808,
+    "centroid_err_cm": 7.569811518985967,
+    "radius_err_cm": 0.7467496285631113,
+    "theta_spread_std_cm": 2.55713282876558
+  },
   "1.2": {
     "case_name": "Conductive Metal Cylinder",
     "target_type": "conductive",
-    "residual_change_pct": 86.45750623340383,
-    "pearson_r": 0.9968453078447501,
-    "r2_score": 0.9936916723011591,
-    "centroid_err_cm": 5.912706057609321,
-    "radius_err_cm": 1.955138725381582,
-    "theta_spread_std_cm": 2.32488193046183
+    "residual_change_pct": 86.45750476745248,
+    "pearson_r": 0.9968453078577089,
+    "r2_score": 0.9936916719159926,
+    "centroid_err_cm": 5.912705751202911,
+    "radius_err_cm": 1.955138613874239,
+    "theta_spread_std_cm": 2.3248819135589383
   },
   "1.3": {
     "case_name": "Conductive Metal Cylinder",
     "target_type": "conductive",
-    "residual_change_pct": 61.34879245610748,
-    "pearson_r": 0.9802136012327427,
-    "r2_score": 0.9608094007473966,
-    "centroid_err_cm": 3.657450866990824,
-    "radius_err_cm": 0.38384971751581,
-    "theta_spread_std_cm": 2.4554662781456584
+    "residual_change_pct": 61.34880778209326,
+    "pearson_r": 0.980213617064687,
+    "r2_score": 0.9608094318271214,
+    "centroid_err_cm": 3.6574510058516094,
+    "radius_err_cm": 0.38384968106777784,
+    "theta_spread_std_cm": 2.455466286530505
   },
   "1.4": {
     "case_name": "Conductive Metal Cylinder",
     "target_type": "conductive",
-    "residual_change_pct": 69.5889093295342,
-    "pearson_r": 0.9309209072193447,
-    "r2_score": 0.8663959315202006,
-    "centroid_err_cm": 2.6911053384627204,
-    "radius_err_cm": 0.3259854862736566,
-    "theta_spread_std_cm": 2.4488708052473793
+    "residual_change_pct": 69.58891029961055,
+    "pearson_r": 0.9309209005027554,
+    "r2_score": 0.866395920565369,
+    "centroid_err_cm": 2.6911053430024445,
+    "radius_err_cm": 0.32598556037294857,
+    "theta_spread_std_cm": 2.4488707900148516
   },
   "3.1": {
     "case_name": "Resistive Plastic Polygon",
     "target_type": "resistive",
-    "residual_change_pct": 45.35741195192664,
-    "pearson_r": 0.8838370033486604,
-    "r2_score": 0.7573000903912884,
-    "centroid_err_cm": 7.628405197206327,
-    "radius_err_cm": 2.9134005136892744,
-    "theta_spread_std_cm": 1.8422185403152442
+    "residual_change_pct": 45.357414224840824,
+    "pearson_r": 0.8838370011725128,
+    "r2_score": 0.757300067043466,
+    "centroid_err_cm": 7.628405327979433,
+    "radius_err_cm": 2.9134005713492064,
+    "theta_spread_std_cm": 1.8422184596928393
   },
   "3.2": {
     "case_name": "Resistive Plastic Polygon",
     "target_type": "resistive",
-    "residual_change_pct": 19.683041583876772,
-    "pearson_r": 0.6979931880253378,
-    "r2_score": 0.44432859028382166,
-    "centroid_err_cm": 4.6261194376502495,
-    "radius_err_cm": 2.519677094235594,
-    "theta_spread_std_cm": 2.8241582411840023
+    "residual_change_pct": 19.683044344212092,
+    "pearson_r": 0.6979932226236419,
+    "r2_score": 0.4443286284784802,
+    "centroid_err_cm": 4.6261189941750835,
+    "radius_err_cm": 2.519676824485261,
+    "theta_spread_std_cm": 2.824158176574301
   },
   "3.3": {
     "case_name": "Resistive Plastic Polygon",
     "target_type": "resistive",
-    "residual_change_pct": 28.938296524376117,
-    "pearson_r": 0.7808847932094267,
-    "r2_score": 0.6096672248425088,
-    "centroid_err_cm": 10.816695777849175,
-    "radius_err_cm": 1.3404500301560838,
-    "theta_spread_std_cm": 2.77251942201481
+    "residual_change_pct": 28.93829668524443,
+    "pearson_r": 0.7808847928058151,
+    "r2_score": 0.6096672266097666,
+    "centroid_err_cm": 10.816695903636745,
+    "radius_err_cm": 1.3404501077971989,
+    "theta_spread_std_cm": 2.772519438370308
+  },
+  "3.4": {
+    "case_name": "Resistive Plastic Polygon",
+    "target_type": "resistive",
+    "residual_change_pct": 10.420778366519276,
+    "pearson_r": -0.5364121335134419,
+    "r2_score": -0.04678077397841429,
+    "centroid_err_cm": 8.43400538519481,
+    "radius_err_cm": 1.4039377811593903,
+    "theta_spread_std_cm": 2.571979846068935
+  },
+  "3.5": {
+    "case_name": "Resistive Plastic Polygon",
+    "target_type": "resistive",
+    "residual_change_pct": 14.167997000552479,
+    "pearson_r": -0.6025720214656091,
+    "r2_score": -0.07093371675647164,
+    "centroid_err_cm": 6.861567323384918,
+    "radius_err_cm": 1.5163133057771696,
+    "theta_spread_std_cm": 2.560858770119078
+  },
+  "3.6": {
+    "case_name": "Resistive Plastic Polygon",
+    "target_type": "resistive",
+    "residual_change_pct": 12.699584950247628,
+    "pearson_r": -0.21246133393002553,
+    "r2_score": -0.01122369679691193,
+    "centroid_err_cm": 8.539157743116592,
+    "radius_err_cm": 2.1492079391240364,
+    "theta_spread_std_cm": 2.605312811920582
+  },
+  "5.1": {
+    "case_name": "Conductive Metal Polygon",
+    "target_type": "conductive",
+    "residual_change_pct": 2.926700360621201,
+    "pearson_r": 0.06788726800271785,
+    "r2_score": 0.00027179039462255083,
+    "centroid_err_cm": 6.847151908135575,
+    "radius_err_cm": 0.4331832250168557,
+    "theta_spread_std_cm": 2.66283380978639
+  },
+  "5.2": {
+    "case_name": "Conductive Metal Polygon",
+    "target_type": "conductive",
+    "residual_change_pct": 23.82078278052343,
+    "pearson_r": 0.7104726592687515,
+    "r2_score": 0.5047710342822394,
+    "centroid_err_cm": 10.958656964145291,
+    "radius_err_cm": 1.9297848918922926,
+    "theta_spread_std_cm": 2.9462403126237433
   },
   "7.1": {
     "case_name": "Resistive Off-Center Disk",
     "target_type": "resistive",
-    "residual_change_pct": 5.844655785755604,
-    "pearson_r": -0.2283756897073389,
-    "r2_score": -0.015010143279326149,
-    "centroid_err_cm": 4.327838528789144,
-    "radius_err_cm": 0.5085967775387437,
-    "theta_spread_std_cm": 2.5230512279472865
+    "residual_change_pct": 5.844655749602948,
+    "pearson_r": -0.22837569671341984,
+    "r2_score": -0.015010144058789754,
+    "centroid_err_cm": 4.327838518128991,
+    "radius_err_cm": 0.5085968351340784,
+    "theta_spread_std_cm": 2.5230512275918064
+  },
+  "7.2": {
+    "case_name": "Resistive Off-Center Disk",
+    "target_type": "resistive",
+    "residual_change_pct": 2.458133077818466,
+    "pearson_r": -0.3182080319647618,
+    "r2_score": -0.018181592163733162,
+    "centroid_err_cm": 6.0521940512931165,
+    "radius_err_cm": 0.28486106103754566,
+    "theta_spread_std_cm": 2.5440288353534957
+  },
+  "mean_conductive": {
+    "count": 5,
+    "residual_change_pct": 48.82854119806018,
+    "pearson_r": 0.7372679505393241,
+    "centroid_err_cm": 6.0134141944675665,
+    "radius_err_cm": 1.005588394444823,
+    "theta_spread_std_cm": 2.5676586225028855
+  },
+  "mean_resistive": {
+    "count": 9,
+    "residual_change_pct": 18.028166305636162,
+    "pearson_r": 0.14186864296863538,
+    "centroid_err_cm": 7.20619941843285,
+    "radius_err_cm": 1.4870215616029998,
+    "theta_spread_std_cm": 2.5334733771618807
   },
   "mean": {
-    "residual_change_pct": 45.316944837854386,
-    "pearson_r": 0.7203313015961319,
-    "centroid_err_cm": 5.66576017207968,
-    "radius_err_cm": 1.4210140492558205,
-    "theta_spread_std_cm": 2.455880920759459
+    "count": 14,
+    "residual_change_pct": 29.028300195787597,
+    "pearson_r": 0.35451125281531,
+    "centroid_err_cm": 6.780204695588106,
+    "radius_err_cm": 1.3150811447607935,
+    "theta_spread_std_cm": 2.5456823933550967
   }
 }

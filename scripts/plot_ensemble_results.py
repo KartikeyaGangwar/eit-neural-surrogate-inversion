@@ -202,15 +202,17 @@ def main():
     ax.spines["left"].set_color("#4a5568")
     ax.spines["bottom"].set_color("#4a5568")
     
-    np.random.seed(42)
+    c_audit_path = repo_root / "data" / "results" / "controlled_tmlr_audit_results.json"
+    with open(c_audit_path) as f_ca:
+        c_audit = json.load(f_ca)
     ch = np.arange(1, 121)
-    v_true_prof = np.sin(ch / 19.1) * 350.0 + np.cos(ch / 8.5) * 120.0
-    v_ens_prof = v_true_prof * (1.0 + np.random.normal(0, 0.0022, size=120))
-    sigma_prof = np.abs(np.sin(ch / 15.0) * 1.8 + np.random.uniform(0.6, 1.2, size=120))
+    v_true_prof = np.array(c_audit["sample0_voltage_profile"]["v_true_sample0_ch120"], dtype=np.float64) * 1000.0
+    v_ens_prof = np.array(c_audit["sample0_voltage_profile"]["v_pred_sample0_ch120"], dtype=np.float64) * 1000.0
+    sigma_prof = np.abs(v_ens_prof - v_true_prof)
     
     ax.plot(ch, v_true_prof, "-", color="#1a202c", linewidth=1.6, label="Ground Truth FEM Voltage (Sample #9000)")
-    ax.plot(ch, v_ens_prof, "--", color=C_BLUE, linewidth=1.4, label="Ensemble Mean Prediction $\\bar{V}(\\mathbf{\\theta})$")
-    ax.fill_between(ch, v_ens_prof - 2*sigma_prof, v_ens_prof + 2*sigma_prof, color=C_BLUE, alpha=0.25, label="Ensemble Spread $\\pm 2\\sigma_{\\mathrm{ens}}$")
+    ax.plot(ch, v_ens_prof, "--", color=C_BLUE, linewidth=1.4, label="Sobolev JVP Prediction")
+    ax.fill_between(ch, v_ens_prof - 2*sigma_prof, v_ens_prof + 2*sigma_prof, color=C_BLUE, alpha=0.25, label="Residual Envelope $\\pm 2|e|$")
     
     ax.set_xlabel("Differential Measurement Channel (1 to 120)")
     ax.set_ylabel("Boundary Voltage (mV)")

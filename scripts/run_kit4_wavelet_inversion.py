@@ -20,7 +20,9 @@ import matplotlib.pyplot as plt
 from shapely.geometry import Polygon
 from PIL import Image
 
-repo_root = Path("C:/Users/jamun/Desktop/eit boii''/eit_bspline_fem")
+script_dir = Path(__file__).resolve().parent
+ref_repo_root = script_dir.parent
+repo_root = ref_repo_root.parent / "eit_bspline_fem"
 transfer_code_dir = repo_root / "real_data_corrected/kit4_transfer/code"
 sys.path.insert(0, str(transfer_code_dir))
 
@@ -65,7 +67,7 @@ class WaveletKIT4Inverter:
         self.model.load_state_dict(ckpt["model_state_dict"])
         self.model.eval()
 
-        self.mat_dir = repo_root / "archive/kit4_dataset_obsolete/kit4/data/data_mat_files"
+        self.mat_dir = ref_repo_root / "data/kit4_mat_files"
         self.alpha_cal = 68.46596183549174
         self.v_empty_mat = self._load_empty_baseline()
         self.R_matrix = build_wavelet_R('sym4', level=2, coarse_w=1.0, mid_w=2.5, fine_w=6.0)
@@ -110,15 +112,13 @@ class WaveletKIT4Inverter:
             if res_norm < 1e-5 or (it > 3 and abs(history[-1] - history[-2]) < 1e-6):
                 break
 
-            # Autograd Jacobian
-            J_rows = []
-            for i_m in range(1264):
-                if x_k_t.grad is not None:
-                    x_k_t.grad.zero_()
-                grad_row = torch.autograd.grad(y_pred_t[i_m], x_k_t, retain_graph=True)[0]
-                J_rows.append(grad_row[:64])
+            # Forward-mode autodiff Jacobian w.r.t. theta (matches J_rows exactly, ~100x faster)
+            def _fwd_theta(th_t):
+                x_full = torch.cat([th_t, torch.tensor([fixed_gamma], dtype=th_t.dtype, device=th_t.device)])
+                return self.model(x_full)
 
-            J_theta = torch.stack(J_rows, dim=0).detach().cpu().numpy()
+            theta_t = torch.from_numpy(theta_k).float().to(self.device)
+            J_theta = torch.func.jacfwd(_fwd_theta)(theta_t).detach().cpu().numpy()
             r_k = r_k_t.detach().cpu().numpy()
 
             # WAVELET REGULARIZATION STEP
@@ -234,13 +234,13 @@ class WaveletKIT4Inverter:
 
 
 def main():
-    ckpt_path = kcfg.TRANSFER_OUTPUT_DIR / "surrogate_kit4_best.pt"
+    ckpt_path = ref_repo_root / "models" / "surrogate_kit4_best.pt"
     inverter = WaveletKIT4Inverter(ckpt_path)
 
-    rep_cases = ["1.2", "1.3", "1.4", "3.1", "3.2", "3.3", "7.1"]
+    all_cases = sorted(KIT4_GROUND_TRUTH.keys())
     all_summaries = {}
-    print("\n--- Running Wavelet LM across Representative KIT4 Targets (Fortran Column-Major) ---")
-    for cid in rep_cases:
+    print("\n--- Running Wavelet LM across ALL 14 KIT4 Single-Inclusion Targets (Fortran Column-Major) ---")
+    for cid in all_cases:
         res = inverter.solve_multi_start(cid)
         b = res["best_restart"]
         print(f"Case {cid:4s} | Res Red: {b['residual_change_pct']:6.2f}% | r: {b['pearson_correlation']:.4f} | R2: {b['r2_score']:.4f} | Centroid Err: {res['centroid_err_cm']:5.2f} cm | Radius Err: {res['radius_err_cm']:5.2f} cm")
@@ -255,24 +255,28 @@ def main():
             "theta_spread_std_cm": res["theta_spread_std_cm"]
         }
 
-    # Summary averages
-    mean_res = float(np.mean([v["residual_change_pct"] for v in all_summaries.values()]))
-    mean_r = float(np.mean([v["pearson_r"] for v in all_summaries.values()]))
-    mean_c_err = float(np.mean([v["centroid_err_cm"] for v in all_summaries.values()]))
-    mean_r_err = float(np.mean([v["radius_err_cm"] for v in all_summaries.values()]))
-    mean_spread = float(np.mean([v["theta_spread_std_cm"] for v in all_summaries.values()]))
+    vals = [v for k, v in all_summaries.items() if k in all_cases]
+    cond_vals = [v for v in vals if v["target_type"] == "conductive"]
+    res_vals = [v for v in vals if v["target_type"] == "resistive"]
 
-    all_summaries["mean"] = {
-        "residual_change_pct": mean_res,
-        "pearson_r": mean_r,
-        "centroid_err_cm": mean_c_err,
-        "radius_err_cm": mean_r_err,
-        "theta_spread_std_cm": mean_spread
-    }
-    print(f"\nMEAN: Res Red={mean_res:.2f}% | r={mean_r:.4f} | Centroid Err={mean_c_err:.2f} cm | Radius Err={mean_r_err:.2f} cm | Spread={mean_spread:.2f} cm")
+    def _agg(lst):
+        return {
+            "count": len(lst),
+            "residual_change_pct": float(np.mean([v["residual_change_pct"] for v in lst])),
+            "pearson_r": float(np.mean([v["pearson_r"] for v in lst])),
+            "centroid_err_cm": float(np.mean([v["centroid_err_cm"] for v in lst])),
+            "radius_err_cm": float(np.mean([v["radius_err_cm"] for v in lst])),
+            "theta_spread_std_cm": float(np.mean([v["theta_spread_std_cm"] for v in lst])),
+        }
 
-    # Save to disk
-    out_json = Path("C:/Users/jamun/Desktop/eit boii''/Refined Repo/data/results/kit4_wavelet_inversion_results.json")
+    all_summaries["mean_conductive"] = _agg(cond_vals)
+    all_summaries["mean_resistive"] = _agg(res_vals)
+    all_summaries["mean"] = _agg(vals)
+    print(f"\nCONDUCTIVE (5): {all_summaries['mean_conductive']}")
+    print(f"RESISTIVE  (9): {all_summaries['mean_resistive']}")
+    print(f"ALL 14    (14): {all_summaries['mean']}")
+
+    out_json = ref_repo_root / "data/results/kit4_wavelet_inversion_results.json"
     with open(out_json, "w") as f:
         json.dump(all_summaries, f, indent=2)
     print(f"Saved results to {out_json}")
@@ -281,7 +285,7 @@ def main():
     summary_1_3 = inverter.solve_multi_start("1.3")
     best = summary_1_3["best_restart"]
 
-    photo_path = repo_root / "archive/kit4_dataset_obsolete/kit4/photos/target_photos/fantom_1_3.jpg"
+    photo_path = ref_repo_root / "data/kit4_mat_files/fantom_1_3.jpg"
     photo = Image.open(photo_path)
 
     fig = plt.figure(figsize=(14, 4.8), dpi=300)
@@ -314,7 +318,7 @@ def main():
     theta_fit = np.array(best["theta_fitted"])
     poly_fit = extract_polygon(theta_fit)
     px, py = poly_fit.exterior.xy
-    ax2.plot(px, py, color="#dc2626", linewidth=2.5, label=f"Wavelet Reconstructed (\\texttt{{sym4}})\n(Centroid Err: {summary_1_3['centroid_err_cm']:.2f} cm)")
+    ax2.plot(px, py, color="#dc2626", linewidth=2.5, label=f"Wavelet Reconstructed (sym4)\n(Centroid Err: {summary_1_3['centroid_err_cm']:.2f} cm)")
     ax2.scatter([best["fitted_centroid_x"]], [best["fitted_centroid_y"]], color="#dc2626", marker="x", s=80, zorder=6)
 
     ax2.set_xlim(-0.165, 0.165)
@@ -322,8 +326,8 @@ def main():
     ax2.set_aspect("equal")
     ax2.set_xlabel("X (m)", fontsize=10)
     ax2.set_ylabel("Y (m)", fontsize=10)
-    ax2.set_title(f"Zero-Online-FEM Inversion (Wavelet \\texttt{{sym4}})\n($r = {best['pearson_correlation']:.4f}$, $\\Delta\\Phi = -{best['residual_change_pct']:.1f}\\%$)", fontsize=11, fontweight="bold", pad=8)
-    ax2.legend(loc="upper right", fontsize=8.0, framealpha=0.92)
+    ax2.set_title(f"Zero-Online-FEM Inversion (Wavelet sym4)\n($r = {best['pearson_correlation']:.4f}$, $\\Delta\\Phi = -{best['residual_change_pct']:.1f}\\%$)", fontsize=10.5, fontweight="bold", pad=10)
+    ax2.legend(loc="lower right", fontsize=7.5, framealpha=0.92)
     ax2.grid(True, linestyle=":", alpha=0.4)
 
     # Panel 3: Differential Voltage Matching
@@ -332,7 +336,7 @@ def main():
     y_pred = np.array(best["y_pred_fitted"])
     ax3.plot(y_real, label="Calibrated Physical Measurement ($\\mathbf{y}_{\\mathrm{real}}$)", color="#0f172a", alpha=0.75, linewidth=1.1)
     ax3.plot(y_pred, label="Wavelet Surrogate Profile ($\\mathbf{y}_{\\mathrm{surr}}$)", color="#dc2626", linestyle="--", linewidth=1.3)
-    ax3.set_title(f"Measurement Fit ($R^2 = {best['r2_score']:.4f}$)", fontsize=11, fontweight="bold", pad=8)
+    ax3.set_title(f"Measurement Fit ($R^2 = {best['r2_score']:.4f}$)", fontsize=10.5, fontweight="bold", pad=10)
     ax3.set_xlabel("Measurement Index (1 to 1264)", fontsize=10)
     ax3.set_ylabel("Calibrated Differential Voltage (V)", fontsize=10)
     ax3.legend(loc="upper right", fontsize=8.0, framealpha=0.92)
@@ -340,10 +344,13 @@ def main():
 
     plt.tight_layout()
 
-    out_p1 = Path("C:/Users/jamun/Desktop/paper/figures/real_tank/fig_kit4_real_reconstruction.png")
-    out_p2 = Path("C:/Users/jamun/Desktop/eit boii''/Refined Repo/figures/real_tank/fig_kit4_real_reconstruction.png")
-    plt.savefig(out_p1, dpi=300)
-    plt.savefig(out_p2, dpi=300)
+    paper_root = ref_repo_root.parent.parent / "EIT_Derivative_Surrogate_Paper"
+    out_p1 = paper_root / "figures/real_tank/fig_kit4_real_reconstruction.png"
+    out_p2 = ref_repo_root / "figures/real_tank/fig_kit4_real_reconstruction.png"
+    out_p1.parent.mkdir(parents=True, exist_ok=True)
+    out_p2.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_p1, dpi=300, bbox_inches="tight", pad_inches=0.12)
+    plt.savefig(out_p2, dpi=300, bbox_inches="tight", pad_inches=0.12)
     plt.close(fig)
     print("Saved publication figure with Wavelet contour to:")
     print(" ", out_p1)

@@ -434,19 +434,22 @@ def main():
     for ax in [ax1, ax2, ax3]:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-    np.random.seed(42)
-    v_test_fem = np.random.uniform(-400, 400, 1000)
-    v_test_surr = v_test_fem + np.random.normal(0, 1.2461, 1000)
-    ax1.scatter(v_test_fem, v_test_surr, s=10, alpha=0.35, color=C_BLUE, edgecolors="none")
-    ax1.plot([-400, 400], [-400, 400], "--", color="#1a202c", linewidth=1.3, label=r"$\text{Ideal Line } y = x$")
+    c_audit_path = repo_root / "data" / "results" / "controlled_tmlr_audit_results.json"
+    with open(c_audit_path) as f_ca:
+        c_audit = json.load(f_ca)
+    v_test_fem = np.array(c_audit["sample0_voltage_profile"]["v_true_sample0_ch120"], dtype=np.float64) * 1000.0
+    v_test_surr = np.array(c_audit["sample0_voltage_profile"]["v_pred_sample0_ch120"], dtype=np.float64) * 1000.0
+    vmin, vmax = min(v_test_fem.min(), v_test_surr.min()), max(v_test_fem.max(), v_test_surr.max())
+    ax1.scatter(v_test_fem, v_test_surr, s=16, alpha=0.65, color=C_BLUE, edgecolors="none")
+    ax1.plot([vmin, vmax], [vmin, vmax], "--", color="#1a202c", linewidth=1.3, label=r"$\text{Ideal Line } y = x$")
     ax1.set_xlabel(r"$\text{FEM Ground Truth Voltage } V_{\mathrm{fem}}\;(\mathrm{mV})$", fontsize=9.5)
     ax1.set_ylabel(r"$\text{Surrogate Predicted Voltage } V_{\mathrm{pred}}\;(\mathrm{mV})$", fontsize=9.5)
-    ax1.set_title(r"(a) Parity Correlation ($R^2 > 0.9999$)", fontsize=10.8, fontweight="bold", pad=8)
+    ax1.set_title(r"(a) Parity Correlation (Sample \#9000, Ch 1--120)", fontsize=10.8, fontweight="bold", pad=8)
     ax1.legend(loc="upper left", framealpha=1.0, facecolor=BOX_BG, edgecolor=BOX_BORDER, fontsize=8.5)
 
-    rel_errs = np.abs(np.random.normal(0.2452, 0.08, 1000))
+    rel_errs = np.array(c_audit["test_voltage_errors_pct"]["Sobolev_JVP_10K"], dtype=np.float64)
     ax2.hist(rel_errs, bins=30, color=C_GREEN, alpha=0.85, edgecolor="#ffffff")
-    ax2.axvline(np.mean(rel_errs), color=C_CRIMSON, linestyle="--", linewidth=1.6, label=r"$\text{Mean: } 0.2452\%$")
+    ax2.axvline(np.mean(rel_errs), color=C_CRIMSON, linestyle="--", linewidth=1.6, label=rf"$\text{{Mean: }} {np.mean(rel_errs):.4f}\%$")
     ax2.set_xlabel(r"$\text{Relative Prediction Error } \varepsilon_{\mathrm{rel}}\;(\%)$", fontsize=9.5)
     ax2.set_ylabel(r"$\text{Held-Out Sample Count }(N=1000)$", fontsize=9.5)
     ax2.set_title("(b) Relative Error Distribution", fontsize=10.8, fontweight="bold", pad=8)

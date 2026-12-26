@@ -61,7 +61,9 @@ class EnsembleModel(nn.Module):
         """
         v_members = self.predict_members(theta)
         v_mean = torch.mean(v_members, dim=0)
-        v_std = torch.std(v_members, dim=0)
+        # Population spread is defined for a one-member ensemble as zero.
+        # The default unbiased estimator would produce NaN when K == 1.
+        v_std = torch.std(v_members, dim=0, unbiased=False)
         return v_mean, v_std
 
     def predict_with_jacobian(
@@ -93,10 +95,10 @@ class EnsembleModel(nn.Module):
         j_stack = torch.stack(j_preds, dim=0)
 
         v_mean = torch.mean(v_stack, dim=0)
-        v_std = torch.std(v_stack, dim=0)
+        v_std = torch.std(v_stack, dim=0, unbiased=False)
 
         j_mean = torch.mean(j_stack, dim=0)
-        j_std = torch.std(j_stack, dim=0)
+        j_std = torch.std(j_stack, dim=0, unbiased=False)
 
         disagreement = torch.norm(v_std, dim=-1)
 

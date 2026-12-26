@@ -26,7 +26,15 @@ def add_gaussian_noise(
     Returns:
         Noisy voltage vector of the same shape.
     """
-    if noise_fraction <= 0.0:
+    voltage = np.asarray(voltage)
+    if not np.issubdtype(voltage.dtype, np.number):
+        raise TypeError("voltage must contain numeric values")
+    if not np.all(np.isfinite(voltage)):
+        raise ValueError("voltage must contain only finite values")
+    if not np.isfinite(noise_fraction) or noise_fraction < 0.0:
+        raise ValueError("noise_fraction must be finite and non-negative")
+
+    if noise_fraction == 0.0:
         return voltage.copy()
 
     rng = np.random.default_rng(seed)

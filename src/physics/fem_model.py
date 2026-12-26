@@ -46,13 +46,13 @@ class FEMModelConfig:
 
     @property
     def n_stim(self) -> int:
-        """Total number of stimulation patterns (120)."""
-        return 120
+        """Total number of stimulation patterns."""
+        return len(self.stim_patterns)
 
     @property
     def n_meas(self) -> int:
-        """Total number of measurements (120 * 16 = 1920)."""
-        return 1920
+        """Total number of measurements (one value per electrode per stimulus)."""
+        return self.n_stim * self.n_elec
 
     def measurement_matrix(self) -> np.ndarray:
         """

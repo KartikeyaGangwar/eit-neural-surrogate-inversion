@@ -2,7 +2,7 @@ import sys, os, time, json
 from pathlib import Path
 import numpy as np
 
-repo_root = Path(r"C:\Users\jamun\Desktop\eit boii''\Refined Repo")
+repo_root = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(repo_root))
 sys.path.insert(0, str(repo_root / "src"))
 
